@@ -190,7 +190,7 @@ const LS_SET_PREFIX = "pvz_set_";
 const LS_CURR_KEY = "pvz_current_account";
 
 async function checkServerSync() {
-  if (location.protocol === "file:") return false;
+  if (location.protocol === "file:" || location.hostname.endsWith("github.io")) return false;
   try {
     const r = await fetch("/api/ping", { cache: "no-store" });
     if (r.ok) {
