@@ -34,7 +34,7 @@ function drawMenu(ctx, state, inputText, errorMsg, indexTab, selectedIndexKey, h
       ctx.fillText(`${t("records_kills")}: ${bestKills}`, 54, 54);
     }
 
-    drawTiltedText(ctx, 834, 166, -8.5, t("menu_title"), 28, 18, "#eeece0", 315, "#1c1e26");
+    drawTiltedText(ctx, 834, 166, -8.6, t("menu_title"), 28, 18, "#eeece0", 315, "#1c1e26");
 
     const mr = getMainMenuRects(!!currentUserId);
     const pT = mr.play_tilt, lT = mr.levels_tilt, iT = mr.index_tilt;
@@ -85,8 +85,17 @@ function drawMenu(ctx, state, inputText, errorMsg, indexTab, selectedIndexKey, h
     ctx.textAlign = "center"; ctx.fillText(`${inputText.length}/8`, ir.x + ir.w - 41, ir.y + 25);
 
     if (errorMsg) {
-      drawBevelPanel(ctx, m.x + 70, ir.y + ir.h + 10, m.w - 140, 30, "#822424", THEME.red_hi, null, 8, 1, 0);
-      drawFittedText(ctx, errorMsg, "Segoe UI, sans-serif", 14, 11, THEME.cream, m.w - 160, m.x + m.w / 2, ir.y + ir.h + 25, "center", "middle", true);
+      drawBevelPanel(ctx, m.x + 70, ir.y + ir.h + 8, m.w - 140, 28, "#822424", THEME.red_hi, null, 8, 1, 0);
+      drawFittedText(ctx, errorMsg, "Segoe UI, sans-serif", 14, 11, THEME.cream, m.w - 160, m.x + m.w / 2, ir.y + ir.h + 22, "center", "middle", true);
+    }
+
+    if (serverSyncAvailable) {
+      if (state === "account_login" && pcBridgeAccount) {
+        drawUiButton(ctx, ar.pcQuick, t("pc_login_oneclick").replace("{id}", pcBridgeAccount), "green", noHov && ptInRect(mx, my, ar.pcQuick), false, "user", null, 9, "Segoe UI, sans-serif", 14, 11);
+      } else {
+        drawBevelPanel(ctx, ar.pcQuick.x, ar.pcQuick.y, ar.pcQuick.w, ar.pcQuick.h, "#1c3822", THEME.green_hi, null, 9, 1, 0);
+        drawFittedText(ctx, t("pc_connected"), "Segoe UI, sans-serif", 13, 10, "#b8f4b4", ar.pcQuick.w - 20, ar.pcQuick.x + ar.pcQuick.w / 2, ar.pcQuick.y + ar.pcQuick.h / 2, "center", "middle", true);
+      }
     }
 
     // Touch keypad for phones & quick mouse click
@@ -285,9 +294,11 @@ function getSettingsWidgets() {
     lang_en: { x: cardSave.x + 18 + (langW + 8), y: cardSave.y + 144, w: langW, h: 34 },
     lang_be: { x: cardSave.x + 18 + (langW + 8) * 2, y: cardSave.y + 144, w: langW, h: 34 },
     show_version: { x: cardSave.x + cardSave.w - 72, y: cardSave.y + 202, w: 54, h: 26 },
-    show_records: { x: cardSave.x + cardSave.w - 72, y: cardSave.y + 244, w: 54, h: 26 },
-    export_json: { x: cardSave.x + 18, y: cardSave.y + 298, w: (cardSave.w - 44) / 2, h: 36 },
-    import_json: { x: cardSave.x + 26 + (cardSave.w - 44) / 2, y: cardSave.y + 298, w: (cardSave.w - 44) / 2, h: 36 },
+    show_records: { x: cardSave.x + cardSave.w - 72, y: cardSave.y + 240, w: 54, h: 26 },
+    export_json: { x: cardSave.x + 18, y: cardSave.y + 284, w: (cardSave.w - 44) / 2, h: 34 },
+    import_json: { x: cardSave.x + 26 + (cardSave.w - 44) / 2, y: cardSave.y + 284, w: (cardSave.w - 44) / 2, h: 34 },
+    copy_sync: { x: cardSave.x + 18, y: cardSave.y + 326, w: (cardSave.w - 44) / 2, h: 34 },
+    paste_sync: { x: cardSave.x + 26 + (cardSave.w - 44) / 2, y: cardSave.y + 326, w: (cardSave.w - 44) / 2, h: 34 },
     save: { x: ox + ow / 2 - 110, y: oy + oh - 62, w: 220, h: 44 },
   };
 }
@@ -359,6 +370,11 @@ function drawSettingsWindow(ctx, game, mx, my) {
 
   drawUiButton(ctx, w.export_json, t("export_json"), "slate", ptInRect(mx, my, w.export_json), !currentUserId, null, null, 8, "Segoe UI, sans-serif", 13);
   drawUiButton(ctx, w.import_json, t("import_json"), "amber", ptInRect(mx, my, w.import_json), false, null, null, 8, "Segoe UI, sans-serif", 13);
+  drawUiButton(ctx, w.copy_sync, t("copy_sync"), "slate", ptInRect(mx, my, w.copy_sync), !currentUserId, null, null, 8, "Segoe UI, sans-serif", 13);
+  drawUiButton(ctx, w.paste_sync, t("paste_sync"), "green", ptInRect(mx, my, w.paste_sync), false, null, null, 8, "Segoe UI, sans-serif", 13);
+  if (syncStatusMsg && performance.now() < syncStatusUntil) {
+    drawFittedText(ctx, syncStatusMsg, "Segoe UI, sans-serif", 13, 10, syncStatusColor, w.cardSave.w - 32, w.cardSave.x + w.cardSave.w / 2, w.cardSave.y + 382, "center", "middle", true);
+  }
   drawUiButton(ctx, w.save, t("save"), "green", ptInRect(mx, my, w.save), false, "check", null, 12, "Segoe UI, sans-serif", 18);
   game._settingsWidgets = w;
 }

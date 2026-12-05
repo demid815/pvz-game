@@ -384,9 +384,9 @@ function drawLoadingFrame(ctx, prog) {
 
 function getMainMenuRects(loggedIn) {
   return {
-    play_tilt: { cx: 829, cy: 290, w: 344, h: 60, ang: -9.2 },
-    levels_tilt: { cx: 827, cy: 382, w: 330, h: 58, ang: -8.7 },
-    index_tilt: { cx: 826, cy: 469, w: 314, h: 56, ang: -8.2 },
+    play_tilt: { cx: 829, cy: 287, w: 342, h: 60, ang: -9.6 },
+    levels_tilt: { cx: 824, cy: 381, w: 324, h: 57, ang: -11.6 },
+    index_tilt: { cx: 819, cy: 464, w: 304, h: 55, ang: -11.8 },
     create_acc: { x: 204, y: 222, w: 310, h: 48 },
     login: { x: 204, y: 280, w: 310, h: 48 },
     logout: { x: 1134, y: 14, w: 130, h: 38 },
@@ -405,23 +405,24 @@ function getPauseRects() {
 }
 
 function getAccountRects() {
-  const modal = { x: 330, y: 95, w: 620, h: 530 };
+  const modal = { x: 330, y: 82, w: 620, h: 556 };
   const padKeys = [];
   const labels = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
-  const kw = 86, kh = 40, gap = 10;
+  const kw = 86, kh = 38, gap = 10;
   const startX = modal.x + (modal.w - (3 * kw + 2 * gap)) / 2;
-  const startY = modal.y + 244;
+  const startY = modal.y + 266;
   labels.forEach((lbl, idx) => {
     const col = idx % 3, row = Math.floor(idx / 3);
     padKeys.push({ label: lbl, x: startX + col * (kw + gap), y: startY + row * (kh + 8), w: kw, h: kh });
   });
   return {
     modal,
-    input: { x: modal.x + 80, y: modal.y + 130, w: modal.w - 160, h: 50 },
+    input: { x: modal.x + 80, y: modal.y + 124, w: modal.w - 160, h: 50 },
+    pcQuick: { x: modal.x + 120, y: modal.y + 216, w: modal.w - 240, h: 34 },
     padKeys,
-    submit: { x: modal.x + 60, y: modal.y + modal.h - 68, w: 220, h: 46 },
-    importBtn: { x: modal.x + 292, y: modal.y + modal.h - 68, w: 140, h: 46 },
-    cancel: { x: modal.x + 444, y: modal.y + modal.h - 68, w: 116, h: 46 },
+    submit: { x: modal.x + 48, y: modal.y + modal.h - 68, w: 226, h: 46 },
+    importBtn: { x: modal.x + 286, y: modal.y + modal.h - 68, w: 158, h: 46 },
+    cancel: { x: modal.x + 456, y: modal.y + modal.h - 68, w: 116, h: 46 },
     back: { x: 24, y: 20, w: 140, h: 46 },
   };
 }

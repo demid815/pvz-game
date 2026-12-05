@@ -784,22 +784,66 @@ class Game {
     } catch (_) {}
   });
 
-  function submitAccount() {
+  let submittingAcc = false;
+  async function submitAccount() {
+    if (submittingAcc) return;
     if (inputText.length === 8 && /^\d{8}$/.test(inputText)) {
-      if (menuState === "account_create") {
-        if (loadProgress(inputText)) { errorMsg = t("err_id_taken"); return; }
-        currentUserId = inputText;
-        saveProgress(currentUserId, { best_wave: 0, best_kills: 0, unlocked_plants: ["sunflower", "peashooter", "wallnut"], unlocked_zombies: ["zombie"] });
-        saveCurrentAccount(currentUserId); updateBestScores(); loadUserSettings(currentUserId);
-        menuState = "main"; errorMsg = "";
-      } else if (menuState === "account_login") {
-        if (loadProgress(inputText)) {
+      submittingAcc = true;
+      try {
+        await checkServerSync(true);
+        if (menuState === "account_create") {
+          const remoteFound = serverSyncAvailable ? await syncPullAccount(inputText) : false;
+          if (remoteFound || loadProgress(inputText)) { errorMsg = t("err_id_taken"); return; }
           currentUserId = inputText;
+          saveProgress(currentUserId, { best_wave: 0, best_kills: 0, unlocked_plants: ["sunflower", "peashooter", "wallnut"], unlocked_zombies: ["zombie"] });
           saveCurrentAccount(currentUserId); updateBestScores(); loadUserSettings(currentUserId);
           menuState = "main"; errorMsg = "";
-        } else errorMsg = t("err_id_not_found");
+        } else if (menuState === "account_login") {
+          if (serverSyncAvailable) await syncPullAccount(inputText);
+          if (loadProgress(inputText)) {
+            currentUserId = inputText;
+            saveCurrentAccount(currentUserId); updateBestScores(); loadUserSettings(currentUserId);
+            menuState = "main"; errorMsg = "";
+          } else errorMsg = t("err_id_not_found");
+        }
+      } finally {
+        submittingAcc = false;
       }
     } else errorMsg = t("err_id_len");
+  }
+
+  async function copyTransferLinkUi() {
+    if (!currentUserId) { setSyncStatus(t("sync_need_acc"), true); return; }
+    const url = buildSyncUrl(currentUserId);
+    let copied = false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(url);
+        copied = true;
+      }
+    } catch (_) {}
+    if (!copied) prompt("Скопируйте ссылку переноса (откройте на телефоне / ПК):", url);
+    setSyncStatus(t("sync_copied"), false);
+  }
+
+  async function pasteTransferCodeUi() {
+    let raw = "";
+    try {
+      if (navigator.clipboard && navigator.clipboard.readText) {
+        raw = await navigator.clipboard.readText();
+      }
+    } catch (_) {}
+    if (!raw || (!raw.includes("sync=") && !raw.trim().startsWith("{") && !raw.trim().toUpperCase().startsWith("PVZ1-"))) {
+      raw = prompt("Вставьте ссылку (?sync=...), код переноса или .json:", raw || "") || "";
+    }
+    if (!raw) return;
+    await checkServerSync(true);
+    const res = importSyncToken(raw);
+    if (res.ok) {
+      setSyncStatus(t("sync_imported").replace("{id}", res.uid), false);
+    } else {
+      setSyncStatus(t("sync_bad"), true);
+    }
   }
 
   function handleSliderDrag(lx) {
@@ -899,6 +943,8 @@ class Game {
       if (ptInRect(lx, ly, w.show_records)) { SETTINGS.show_records = !SETTINGS.show_records; return true; }
       if (ptInRect(lx, ly, w.export_json)) { exportAccountJson(); return true; }
       if (ptInRect(lx, ly, w.import_json)) { importInput.click(); return true; }
+      if (w.copy_sync && ptInRect(lx, ly, w.copy_sync)) { copyTransferLinkUi(); return true; }
+      if (w.paste_sync && ptInRect(lx, ly, w.paste_sync)) { pasteTransferCodeUi(); return true; }
       if (ptInRect(lx, ly, w.save)) {
         saveUserSettings(currentUserId); game.settingsOpen = false; game.settingsConfirmExit = false;
         game.paused = game.wasPausedBeforeSettings; return true;
@@ -923,7 +969,7 @@ class Game {
         return;
       }
       if (ptInRect(mx, my, hud.music)) { game.musicMenuOpen = true; return; }
-      if (ptInRect(mx, my, hud.settings)) { game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true; return; }
+      if (ptInRect(mx, my, hud.settings)) { game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true; checkServerSync(true); return; }
       if (ptInRect(mx, my, hud.menu)) { game.paused = true; menuState = "main"; updateBestScores(); return; }
 
       const sunRadius = lastPointerType === "touch" ? 54 : 36;
@@ -974,24 +1020,30 @@ class Game {
       const mr = getMainMenuRects(!!currentUserId);
       const pT = mr.play_tilt, iT = mr.index_tilt;
       if (pointInTiltedRect(mx, my, pT.cx, pT.cy, pT.w, pT.h, pT.ang)) {
-        if (currentUserId) { game.reset(); game.paused = false; menuState = "game"; }
+        if (currentUserId) {
+          checkServerSync(true).then(ok => { if (ok && currentUserId) syncPullAccount(currentUserId); });
+          game.reset(); game.paused = false; menuState = "game";
+        }
         else errorMsg = t("err_need_acc");
       } else if (pointInTiltedRect(mx, my, iT.cx, iT.cy, iT.w, iT.h, iT.ang)) {
         menuState = "index"; indexTab = "plants"; selectedIndexKey = "sunflower"; errorMsg = "";
       } else if (!currentUserId && ptInRect(mx, my, mr.create_acc)) {
-        menuState = "account_create"; inputText = ""; errorMsg = "";
+        menuState = "account_create"; inputText = ""; errorMsg = ""; checkServerSync(true);
       } else if (!currentUserId && ptInRect(mx, my, mr.login)) {
-        menuState = "account_login"; inputText = ""; errorMsg = "";
+        menuState = "account_login"; inputText = ""; errorMsg = ""; checkServerSync(true);
       } else if (currentUserId && ptInRect(mx, my, mr.logout)) {
         currentUserId = null; saveCurrentAccount(""); updateBestScores(); loadUserSettings(null); game.paused = false;
       } else if (ptInRect(mx, my, mr.music)) {
         game.musicMenuOpen = true;
       } else if (ptInRect(mx, my, mr.settings)) {
-        game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true;
+        game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true; checkServerSync(true);
       }
     } else if (menuState === "account_create" || menuState === "account_login") {
       const ar = getAccountRects();
       if (ptInRect(mx, my, ar.back) || ptInRect(mx, my, ar.cancel)) { menuState = "main"; inputText = ""; errorMsg = ""; return; }
+      if (menuState === "account_login" && serverSyncAvailable && pcBridgeAccount && ptInRect(mx, my, ar.pcQuick)) {
+        inputText = pcBridgeAccount; submitAccount(); return;
+      }
       if (ptInRect(mx, my, ar.submit)) { submitAccount(); return; }
       if (ptInRect(mx, my, ar.importBtn)) { importInput.click(); return; }
       for (const pk of ar.padKeys) {
@@ -1066,6 +1118,23 @@ class Game {
         else if (/^\d$/.test(e.key) && inputText.length < 8) inputText += e.key;
       }
     }
+  });
+
+  window.addEventListener("paste", async (e) => {
+    if (menuState !== "account_create" && menuState !== "account_login") return;
+    const clip = ((e.clipboardData && e.clipboardData.getData("text")) || "").trim();
+    if (!clip) return;
+    if (/^\d+$/.test(clip)) {
+      inputText = clip.slice(0, 8);
+      return;
+    }
+    if (menuState === "account_login") {
+      await checkServerSync(true);
+      const res = importSyncToken(clip);
+      if (res.ok) { menuState = "main"; inputText = ""; errorMsg = ""; return; }
+    }
+    const digits = clip.replace(/\D/g, "");
+    if (digits) inputText = digits.slice(0, 8);
   });
 
   // Start asset loading + minimum 5-second loading screen

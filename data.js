@@ -57,6 +57,13 @@ const LANG = {
     zombies_ate: "ЗОМБИ СЪЕЛИ ВАШИ МОЗГИ!", you_win: "ПОБЕДА!", wave_announce: "ВОЛНА {w}",
     play_again: "Заново (R)", to_menu: "В меню (Esc)",
     export_json: "Экспорт .json", import_json: "Импорт .json",
+    copy_sync: "Ссылка переноса", paste_sync: "Вставить код",
+    pc_connected: "ПК-сейвы (Documents\\PvZ_Saves) подключены",
+    pc_login_oneclick: "Войти с ПК: {id}",
+    sync_copied: "Ссылка переноса скопирована!",
+    sync_imported: "Аккаунт загружен! ID: {id}",
+    sync_bad: "Неверный код или ссылка переноса",
+    sync_need_acc: "Сначала войдите в аккаунт!",
     how_to_play_text: [
       "1. Сажай растения на грядки, выбирая карточки сверху.",
       "2. Собирай солнце кликом или касанием экрана.",
@@ -96,6 +103,13 @@ const LANG = {
     zombies_ate: "ZOMBIES ATE YOUR BRAINS!", you_win: "YOU WIN!", wave_announce: "WAVE {w}",
     play_again: "Restart (R)", to_menu: "Menu (Esc)",
     export_json: "Export .json", import_json: "Import .json",
+    copy_sync: "Transfer Link", paste_sync: "Paste Code",
+    pc_connected: "PC Saves (Documents\\PvZ_Saves) connected",
+    pc_login_oneclick: "Quick PC Login: {id}",
+    sync_copied: "Transfer link copied!",
+    sync_imported: "Account loaded! ID: {id}",
+    sync_bad: "Invalid transfer code or link",
+    sync_need_acc: "Sign in to an account first!",
     how_to_play_text: [
       "1. Plant defenders on the lawn using seed packets.",
       "2. Click or tap suns to collect energy.",
@@ -135,6 +149,13 @@ const LANG = {
     zombies_ate: "ЗОМБІ З'ЕЛІ ВАШЫ МАЗГІ!", you_win: "ПЕРАМОГА!", wave_announce: "ХВАЛЯ {w}",
     play_again: "Нанава (R)", to_menu: "У меню (Esc)",
     export_json: "Экспарт .json", import_json: "Імпарт .json",
+    copy_sync: "Спасылка пераносу", paste_sync: "Уставіць код",
+    pc_connected: "ПК-сэйвы (Documents\\PvZ_Saves) падключаны",
+    pc_login_oneclick: "Увайсці з ПК: {id}",
+    sync_copied: "Спасылка пераносу скапіявана!",
+    sync_imported: "Акаўнт загружаны! ID: {id}",
+    sync_bad: "Няправільны код або спасылка",
+    sync_need_acc: "Спачатку увайдзіце ў акаўнт!",
     how_to_play_text: [
       "1. Саджай расліны на градкі, выбіраючы карткі зверху.",
       "2. Збірай сонца клікам або дотыкам экрана.",
@@ -177,8 +198,14 @@ const ALMANAC_DATA = {
   },
 };
 
-// Account & Save system (localStorage + optional sync with local server.py -> Documents/PvZ_Saves)
+// Account & Save system (localStorage + live bridge to server.py or desktop pvz.exe/pvz.py -> Documents/PvZ_Saves)
 let serverSyncAvailable = false;
+let API_BASE = "";
+let pcBridgeAccount = "";
+let pcBridgeAccounts = [];
+let syncStatusMsg = "";
+let syncStatusColor = "#68ca58";
+let syncStatusUntil = 0;
 let currentUserId = null;
 let bestWave = 0;
 let bestKills = 0;
@@ -188,47 +215,166 @@ let unlockedZombies = ["zombie"];
 const LS_ACC_PREFIX = "pvz_acc_";
 const LS_SET_PREFIX = "pvz_set_";
 const LS_CURR_KEY = "pvz_current_account";
+const PUBLIC_PLAY_URL = "https://demid815.github.io/pvz-game/play.html";
+const LOCAL_BRIDGE_URL = "http://127.0.0.1:27750";
 
-async function checkServerSync() {
-  if (location.protocol === "file:" || location.hostname.endsWith("github.io")) return false;
+function setSyncStatus(msg, isErr = false) {
+  syncStatusMsg = msg || "";
+  syncStatusColor = isErr ? "#ea4c46" : "#68ca58";
+  syncStatusUntil = performance.now() + 5000;
+}
+
+function encodeUtf8Base64Url(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+function decodeUtf8Base64Url(tok) {
+  let b64 = tok.replace(/-/g, "+").replace(/_/g, "/");
+  while (b64.length % 4) b64 += "=";
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function buildSyncUrl(uid) {
+  if (!uid || !/^\d{8}$/.test(uid)) return "";
+  const prog = loadProgress(uid) || {
+    best_wave: bestWave, best_kills: bestKills,
+    unlocked_plants: unlockedPlants, unlocked_zombies: unlockedZombies,
+  };
+  const sett = {};
+  for (const k of Object.keys(DEFAULT_SETTINGS)) sett[k] = SETTINGS[k];
+  const payload = JSON.stringify({ u: uid, p: prog, s: sett });
+  return `${PUBLIC_PLAY_URL}?sync=${encodeUtf8Base64Url(payload)}`;
+}
+
+function importSyncToken(raw) {
+  if (!raw || typeof raw !== "string") return { ok: false };
+  let txt = raw.trim();
   try {
-    const r = await fetch("/api/ping", { cache: "no-store" });
-    if (r.ok) {
-      const j = await r.json();
-      if (j && j.ok) {
-        serverSyncAvailable = true;
-        if (j.current_account) {
-          currentUserId = j.current_account;
-          localStorage.setItem(LS_CURR_KEY, currentUserId);
-          await syncPullAccount(currentUserId);
-        }
-        return true;
+    if (txt.includes("sync=")) {
+      const u = new URL(txt.startsWith("http") ? txt : ("https://x/" + txt.replace(/^\/+/, "")));
+      const qp = u.searchParams.get("sync");
+      if (qp) txt = qp.trim();
+    }
+    let obj = null;
+    if (txt.startsWith("{")) {
+      obj = JSON.parse(txt);
+    } else {
+      if (txt.toUpperCase().startsWith("PVZ1-")) txt = txt.slice(5).trim();
+      obj = JSON.parse(decodeUtf8Base64Url(txt));
+    }
+    if (!obj || typeof obj !== "object") return { ok: false };
+    const uid = String(obj.u || currentUserId || "").trim();
+    if (!/^\d{8}$/.test(uid)) return { ok: false };
+    const prog = (obj.p && typeof obj.p === "object") ? obj.p : ("best_wave" in obj ? obj : null);
+    if (!prog || typeof prog !== "object") return { ok: false };
+    const sett = (obj.s && typeof obj.s === "object") ? obj.s : null;
+    currentUserId = uid;
+    saveProgress(uid, prog);
+    if (sett) {
+      for (const k of Object.keys(DEFAULT_SETTINGS)) {
+        if (k in sett) SETTINGS[k] = sett[k];
       }
+      saveUserSettings(uid);
+    }
+    saveCurrentAccount(uid);
+    updateBestScores();
+    loadUserSettings(uid);
+    return { ok: true, uid };
+  } catch (_) {
+    return { ok: false };
+  }
+}
+
+function consumeSyncUrlParam() {
+  try {
+    const url = new URL(location.href);
+    const tok = url.searchParams.get("sync");
+    if (!tok) return false;
+    const res = importSyncToken(tok);
+    if (res.ok) {
+      url.searchParams.delete("sync");
+      history.replaceState(null, "", url.pathname + url.search + url.hash);
+      setSyncStatus(t("sync_imported").replace("{id}", res.uid), false);
+      return true;
     }
   } catch (_) {}
   return false;
 }
 
-async function syncPullAccount(uid) {
-  if (!serverSyncAvailable || !uid) return;
+async function _probeEndpoint(base) {
+  const ctrl = new AbortController();
+  const tm = setTimeout(() => ctrl.abort(), 700);
   try {
-    const r1 = await fetch(`/api/account/${uid}`, { cache: "no-store" });
+    const r = await fetch(`${base}/api/ping`, { cache: "no-store", signal: ctrl.signal });
+    clearTimeout(tm);
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.ok) return j;
+    }
+  } catch (_) {
+    clearTimeout(tm);
+  }
+  return null;
+}
+
+async function checkServerSync(allowBridge = false) {
+  const tryLocalOrigin = location.protocol !== "file:" && !location.hostname.endsWith("github.io");
+  const candidates = [];
+  if (tryLocalOrigin) candidates.push("");
+  if (allowBridge && (location.hostname !== "127.0.0.1" && location.hostname !== "localhost" || API_BASE === LOCAL_BRIDGE_URL || !tryLocalOrigin)) {
+    candidates.push(LOCAL_BRIDGE_URL);
+  } else if (allowBridge && tryLocalOrigin && !serverSyncAvailable) {
+    candidates.push(LOCAL_BRIDGE_URL);
+  }
+  for (const base of candidates) {
+    const j = await _probeEndpoint(base);
+    if (j) {
+      serverSyncAvailable = true;
+      API_BASE = base;
+      pcBridgeAccount = j.current_account || "";
+      pcBridgeAccounts = Array.isArray(j.accounts) ? j.accounts : [];
+      if (!currentUserId && j.current_account && base === "") {
+        currentUserId = j.current_account;
+        localStorage.setItem(LS_CURR_KEY, currentUserId);
+        await syncPullAccount(currentUserId);
+      }
+      return true;
+    }
+  }
+  return false;
+}
+
+async function syncPullAccount(uid) {
+  if (!serverSyncAvailable || !uid) return false;
+  let found = false;
+  try {
+    const r1 = await fetch(`${API_BASE}/api/account/${uid}`, { cache: "no-store" });
     if (r1.ok) {
       const d = await r1.json();
       if (d && d.exists && d.data) {
         localStorage.setItem(LS_ACC_PREFIX + uid, JSON.stringify(d.data));
+        found = true;
       }
     }
-    const r2 = await fetch(`/api/settings/${uid}`, { cache: "no-store" });
+    const r2 = await fetch(`${API_BASE}/api/settings/${uid}`, { cache: "no-store" });
     if (r2.ok) {
       const s = await r2.json();
       if (s && s.exists && s.data) {
         localStorage.setItem(LS_SET_PREFIX + uid, JSON.stringify(s.data));
       }
     }
-    updateBestScores();
-    loadUserSettings(uid);
+    if (found) {
+      updateBestScores();
+      loadUserSettings(uid);
+    }
   } catch (_) {}
+  return found;
 }
 
 function loadProgress(uid) {
@@ -243,7 +389,7 @@ function saveProgress(uid, data) {
   if (!uid) return;
   try { localStorage.setItem(LS_ACC_PREFIX + uid, JSON.stringify(data)); } catch (_) {}
   if (serverSyncAvailable) {
-    fetch(`/api/account/${uid}`, {
+    fetch(`${API_BASE}/api/account/${uid}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -271,7 +417,7 @@ function saveUserSettings(uid) {
   for (const k of Object.keys(DEFAULT_SETTINGS)) data[k] = SETTINGS[k];
   try { localStorage.setItem(LS_SET_PREFIX + uid, JSON.stringify(data)); } catch (_) {}
   if (serverSyncAvailable) {
-    fetch(`/api/settings/${uid}`, {
+    fetch(`${API_BASE}/api/settings/${uid}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -282,7 +428,7 @@ function saveUserSettings(uid) {
 function saveCurrentAccount(uid) {
   try { localStorage.setItem(LS_CURR_KEY, uid || ""); } catch (_) {}
   if (serverSyncAvailable) {
-    fetch("/api/current_account", {
+    fetch(`${API_BASE}/api/current_account`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ uid: uid || "" }),
@@ -305,6 +451,7 @@ function updateBestScores() {
 }
 
 function initAccountFromStorage() {
+  if (consumeSyncUrlParam()) return;
   const saved = (localStorage.getItem(LS_CURR_KEY) || "").trim();
   if (saved && loadProgress(saved)) {
     currentUserId = saved;
