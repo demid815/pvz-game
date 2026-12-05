@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Plants vs Zombies — Официальный сайт и веб-версия 1.0.2</title>
+  <link rel="icon" type="image/png" href="images/sun.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="#top" class="brand">
+        <img src="images/sunflower.png" alt="PvZ">
+        <span>Plants vs Zombies • @demidius01</span>
+      </a>
+      <nav class="nav">
+        <a href="#features">О проекте</a>
+        <a href="#almanac">Персонажи</a>
+        <a href="#downloads">Скачать на ПК</a>
+        <a href="#sync">Аккаунты</a>
+        <a href="play.html" class="nav-cta">▶ Играть в браузере</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="badge-ver">✨ Новая версия 1.0.2 — уже на сайте и в браузере!</div>
+          <h1>Защити дом от орд зомби в <span>Plants vs Zombies</span></h1>
+          <p class="hero-desc">
+            Классическая аркадная оборона газона с обновлённым интерфейсом, Альманахом, встроенным музыкальным плеером и системой 8-значных аккаунтов. Играйте на ПК или прямо в браузере на телефоне и компьютере!
+          </p>
+          <div class="hero-actions">
+            <a href="play.html" class="btn btn-primary">▶ Играть прямо в браузере</a>
+            <a href="#downloads" class="btn btn-amber">⬇ Скачать 1.0.2 для ПК</a>
+            <a href="#sync" class="btn btn-outline">📱 Как играть с телефона</a>
+          </div>
+          <div class="hero-meta">
+            <span>🌻 6 растений и 6 видов зомби</span>
+            <span>💾 Единые 8-значные аккаунты (.json)</span>
+            <span>📱 Адаптировано под сенсорный экран</span>
+          </div>
+        </div>
+        <div class="hero-preview">
+          <img src="images/menu.png" alt="Главное меню Plants vs Zombies">
+          <div class="preview-caption">
+            <span>Актуальный релиз: <strong>v1.0.2</strong></span>
+            <span>Автор: <strong>TikTok @demidius01</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Что нового в обновлении 1.0.2</h2>
+          <p>Свежая сборка исправила старые ошибки и добавила полноценный кроссплатформенный веб-порт.</p>
+        </div>
+        <div class="features-grid">
+          <div class="feature-card">
+            <div class="feature-icon">🪦</div>
+            <h3>Наклонный UI на могиле</h3>
+            <p>Кнопки главного меню и заголовок теперь точно ложатся под угол каменных пазов надгробия с плавной подсветкой при наведении.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">⚙️</div>
+            <h3>Без зависаний в Настройках</h3>
+            <p>Исправлен баг, из-за которого при открытии настроек во время волны зомби замирали и не продолжали движение.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📖</div>
+            <h3>Альманах и HUD</h3>
+            <p>Подробный Индекс с характеристиками, подсветка грядки при посадке, полоса прогресса волны, тумблеры и перемотка музыки.</p>
+          </div>
+          <div class="feature-card">
+            <div class="feature-icon">📱</div>
+            <h3>Оптимизация под телефон</h3>
+            <p>Играйте в браузере смартфона без установки APK: точный touch-ввод, увеличенная зона сбора солнца и адаптивный экран.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="almanac" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2>Альманах: Растения и Зомби</h2>
+          <p>Открывайте новых защитников и встречайте более опасных противников с каждой волной.</p>
+        </div>
+        <div class="tabs">
+          <button class="tab-btn active" onclick="showTab('plants', this)">🌻 Растения (6)</button>
+          <button class="tab-btn" onclick="showTab('zombies', this)">🧟 Зомби (6)</button>
+        </div>
+        <div id="tab-plants" class="cards-grid">
+          <article class="unit-card">
+            <div class="unit-thumb"><img src="images/sunflower.png" alt="Sunflower"></div>
+            <div class="unit-body">
+              <h4>Подсолнух</h4>
+              <div class="unit-stats"><span class="pill">☀️ 50</span><span class="pill">❤️ 300</span><span class="pill wave">Волна 1</span></div>
+              <p>Основа экономики. Регулярно вырабатывает +50 солнца для посадки новых растений.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb"><img src="images/peashooter.png" alt="Peashooter"></div>
+            <div class="unit-body">
+              <h4>Горохострел</h4>
+              <div class="unit-stats"><span class="pill">☀️ 100</span><span class="pill">❤️ 300</span><span class="pill wave">Волна 1</span></div>
+              <p>Классический стрелок. Выпускает горошины (20 урона) по зомби на своей линии.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb"><img src="images/wallnut.png" alt="Wall-nut"></div>
+            <div class="unit-body">
+              <h4>Стенорех</h4>
+              <div class="unit-stats"><span class="pill">☀️ 50</span><span class="pill">❤️ 2000</span><span class="pill wave">Волна 1</span></div>
+              <p>Крепкий щит на 2000 HP, который сдерживает напор толпы зомби.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb"><img src="images/potato_mine.png" alt="Potato Mine"></div>
+            <div class="unit-body">
+              <h4>Картофельная мина</h4>
+              <div class="unit-stats"><span class="pill">☀️ 25</span><span class="pill">💥 900</span><span class="pill wave">Волна 2</span></div>
+              <p>Заряжается 15 сек, затем мгновенно уничтожает наступившего зомби.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb"><img src="images/snow_pea.png" alt="Snow Pea"></div>
+            <div class="unit-body">
+              <h4>Ледяной горохострел</h4>
+              <div class="unit-stats"><span class="pill">☀️ 175</span><span class="pill">❄️ -50%</span><span class="pill wave">Волна 4</span></div>
+              <p>Стреляет ледяными горошинами, замедляя скорость зомби вдвое на 3 секунды.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb"><img src="images/chomper.png" alt="Chomper"></div>
+            <div class="unit-body">
+              <h4>Зубастик</h4>
+              <div class="unit-stats"><span class="pill">☀️ 150</span><span class="pill">❤️ 300</span><span class="pill wave">Волна 6</span></div>
+              <p>Проглатывает обычных зомби целиком и кусает Гаргантюа по 40 урона.</p>
+            </div>
+          </article>
+        </div>
+
+        <div id="tab-zombies" class="cards-grid" style="display:none;">
+          <article class="unit-card">
+            <div class="unit-thumb zombie"><img src="images/zombie.png" alt="Zombie"></div>
+            <div class="unit-body">
+              <h4>Обычный зомби</h4>
+              <div class="unit-stats"><span class="pill">❤️ 270</span><span class="pill wave">Волна 1</span></div>
+              <p>Классический неторопливый зомби. Опасен в больших группах.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb zombie"><img src="images/zombie_cone.png" alt="Conehead"></div>
+            <div class="unit-body">
+              <h4>Зомби с конусом</h4>
+              <div class="unit-stats"><span class="pill">❤️ 560</span><span class="pill wave">Волна 3</span></div>
+              <p>Дорожный конус делает его вдвое выносливее обычного зомби.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb zombie"><img src="images/zombie_newspaper.png" alt="Newspaper"></div>
+            <div class="unit-body">
+              <h4>Зомби с газетой</h4>
+              <div class="unit-stats"><span class="pill">❤️ 270 + 150</span><span class="pill wave">Волна 4</span></div>
+              <p>Когда газета рвётся, приходит в ярость и ускоряется в 3.5 раза!</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb zombie"><img src="images/zombie_bucket.png" alt="Buckethead"></div>
+            <div class="unit-body">
+              <h4>Зомби с ведром</h4>
+              <div class="unit-stats"><span class="pill">❤️ 800</span><span class="pill wave">Волна 5</span></div>
+              <p>Железное ведро даёт огромную прочность. Комбинируйте со Стенорехом.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb zombie"><img src="images/zombie_door.png" alt="Screen Door"></div>
+            <div class="unit-body">
+              <h4>Зомби с дверью</h4>
+              <div class="unit-stats"><span class="pill">❤️ 270 + 550</span><span class="pill wave">Волна 6</span></div>
+              <p>Несёт перед собой прочный стальной щит на 550 HP.</p>
+            </div>
+          </article>
+          <article class="unit-card">
+            <div class="unit-thumb zombie"><img src="images/zombie_gargantuar.png" alt="Gargantuar"></div>
+            <div class="unit-body">
+              <h4>Гаргантюа</h4>
+              <div class="unit-stats"><span class="pill">❤️ 1500</span><span class="pill wave">Волна 7</span></div>
+              <p>Босс-гигант. Разрушает растения с одного удара — ставьте Мину и Ледяной горох!</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="downloads" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Скачать любую версию для ПК (Windows)</h2>
+          <p>Все сборки от первой бета-версии до актуального релиза 1.0.2 доступны бесплатно.</p>
+        </div>
+        <div id="downloads-grid" class="downloads-list"></div>
+      </div>
+    </section>
+
+    <section id="sync" class="section section-alt">
+      <div class="container">
+        <div class="sync-banner">
+          <div>
+            <h3>Единые аккаунты (.exe / .py / браузер) и игра с телефона</h3>
+            <p>
+              В браузерной версии используется тот же формат <strong>8-значных ID</strong> и JSON-сейвов, что и в ПК-версиях <span class="code-pill">Documents\PvZ_Saves</span>.
+            </p>
+            <p>
+              • При запуске сайта через <span class="code-pill">server.py</span> на вашем ПК аккаунты и настройки сохраняются напрямую в папку <span class="code-pill">PvZ_Saves</span> — прогресс сразу общий с <span class="code-pill">exe</span> и <span class="code-pill">py</span>!<br>
+              • На телефоне и онлайн в браузере прогресс сохраняется автоматически локально, а в окне аккаунта доступна кнопка <strong>Экспорт / Импорт .json</strong> для переноса рекордов.
+            </p>
+          </div>
+          <div style="display:flex; flex-direction:column; gap:12px;">
+            <a href="play.html" class="btn btn-primary" style="width:100%;">▶ Запустить в браузере (ПК / Телефон)</a>
+            <div class="dl-meta" style="text-align:center;">Работает в Chrome, Safari, Firefox без установки APK</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      Plants vs Zombies Fan Project • Автор игры: <strong>TikTok — @demidius01</strong> • Версия <strong>1.0.2</strong>
+    </div>
+  </footer>
+
+  <script>
+    function showTab(tab, btn) {
+      document.getElementById("tab-plants").style.display = tab === "plants" ? "grid" : "none";
+      document.getElementById("tab-zombies").style.display = tab === "zombies" ? "grid" : "none";
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    const VERSIONS = [
+      {
+        ver: "1.0.2",
+        tag: "Новая",
+        latest: true,
+        localUrl: "downloads/PvZ_Game_1.0.2.exe",
+        ghAsset: "PvZ_Game_1.0.2.exe",
+        fileLabel: "PvZ_Game 1.0.2.exe",
+        notes: "Наклонные кнопки прямо под могилу, загрузка ровно 5 сек с точной рамкой, исправлен баг зависания зомби при открытии Настроек в игре."
+      },
+      {
+        ver: "1.0.1",
+        tag: "Релиз",
+        latest: false,
+        localUrl: "downloads/PvZ_Game_1.0.1.exe",
+        ghAsset: "PvZ_Game_1.0.1.exe",
+        fileLabel: "PvZ_Game 1.0.1.exe",
+        notes: "Крупное обновление с полным набором растений, зомби, музыкой, настройками и системой 8-значных аккаунтов."
+      },
+      {
+        ver: "0.0.4",
+        tag: "Beta",
+        latest: false,
+        localUrl: "downloads/pvz_0.0.4.exe",
+        ghAsset: "pvz_0.0.4.exe",
+        fileLabel: "pvz (2).exe",
+        notes: "Ранняя бета-сборка 0.0.4 с базовым игровым процессом и обновлённой сеткой."
+      },
+      {
+        ver: "0.0.3",
+        tag: "Beta",
+        latest: false,
+        localUrl: "downloads/pvz_0.0.3.exe",
+        ghAsset: "pvz_0.0.3.exe",
+        fileLabel: "pvz.exe",
+        notes: "Бета-сборка 0.0.3 с лопатой и новыми элементами газона."
+      },
+      {
+        ver: "0.0.2",
+        tag: "Beta",
+        latest: false,
+        localUrl: "downloads/pvz_beta_0.0.2.exe",
+        ghAsset: "pvz_beta_0.0.2.exe",
+        fileLabel: "pvz_beta0.0.2..exe",
+        notes: "Ранний прототип 0.0.2 с дополнительными спрайтами и волнами."
+      },
+      {
+        ver: "0.0.1",
+        tag: "Beta",
+        latest: false,
+        localUrl: "downloads/pvz_beta_0.0.1.exe",
+        ghAsset: "pvz_beta_0.0.1.exe",
+        fileLabel: "pvz_beta_0.0.1.exe",
+        notes: "Самая первая тестовая версия игры."
+      }
+    ];
+
+    const isGithubPages = location.hostname.endsWith("github.io");
+    const ghOwner = isGithubPages ? location.hostname.split(".")[0] : "demid815";
+    const ghRepo = isGithubPages ? (location.pathname.split("/").filter(Boolean)[0] || "pvz-game") : "pvz-game";
+    const ghReleaseBase = `https://github.com/${ghOwner}/${ghRepo}/releases/download/v1.0.2/`;
+
+    const grid = document.getElementById("downloads-grid");
+    VERSIONS.forEach(v => {
+      const href = isGithubPages ? (ghReleaseBase + v.ghAsset) : v.localUrl;
+      const card = document.createElement("div");
+      card.className = "dl-card" + (v.latest ? " latest" : "");
+      card.innerHTML = `
+        <div>
+          <div class="dl-top">
+            <span class="dl-ver">Версия ${v.ver}</span>
+            <span class="dl-tag ${v.latest ? "new" : ""}">${v.tag}</span>
+          </div>
+          <p class="dl-notes" style="margin-top:10px;">${v.notes}</p>
+        </div>
+        <div>
+          <div class="dl-meta" style="margin-bottom:10px;">Файл: ${v.fileLabel} • Windows x64</div>
+          <a class="dl-btn" href="${href}" download="${v.ghAsset}">⬇ Скачать v${v.ver}</a>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  </script>
+</body>
+</html>
