@@ -6,7 +6,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="theme-color" content="#111812">
-  <title>Играть в Plants vs Zombies 1.0.2 (Браузер / Телефон)</title>
+  <title>Играть в Plants vs Zombies 1.0.3 (Браузер / Телефон)</title>
   <link rel="icon" type="image/png" href="images/sun.png">
   <style>
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -87,17 +87,27 @@
   </div>
 
   <div class="stage">
-    <canvas id="gameCanvas" width="1280" height="720"></canvas>
+    <div id="canvasWrap" style="position:relative; display:inline-block;">
+      <canvas id="gameCanvas" width="1280" height="720"></canvas>
+      <div id="authOverlay" style="display:none; position:absolute; inset:0; pointer-events:none; z-index:20;">
+        <input id="authUser" type="text" maxlength="8" autocomplete="username" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Username (4-8)"
+          style="position:absolute; pointer-events:auto; background:transparent; border:none; outline:none; color:#16181e; font-family:Consolas,monospace; font-weight:700; font-size:18px; padding:0 68px 0 12px;">
+        <input id="authPass" type="password" maxlength="8" autocomplete="current-password" autocapitalize="off" spellcheck="false" inputmode="text" placeholder="Password (4-8)"
+          style="position:absolute; pointer-events:auto; background:transparent; border:none; outline:none; color:#16181e; font-family:Consolas,monospace; font-weight:700; font-size:18px; padding:0 68px 0 12px;">
+        <input id="authId" type="text" maxlength="8" autocomplete="off" inputmode="numeric" pattern="\d*" placeholder="8 цифр"
+          style="position:absolute; pointer-events:auto; background:transparent; border:none; outline:none; color:#16181e; font-family:Consolas,monospace; font-weight:700; font-size:18px; padding:0 68px 0 12px;">
+      </div>
+    </div>
   </div>
 
   <div class="fab-bar">
     <a href="index.html" class="fab-btn" title="Вернуться на сайт">🏠 Сайт</a>
-    <button id="btnSyncSave" class="fab-btn" title="Экспорт / Импорт сохранения (.json)">💾 Сейв</button>
+    <a href="index.html#support" target="_blank" rel="noopener noreferrer" class="fab-btn" title="Поддержка и восстановление аккаунта">💬 Поддержка</a>
     <button id="btnConsole" class="fab-btn" title="Консоль (`)">⌨</button>
     <button id="btnFullscreen" class="fab-btn" title="На весь экран">⛶</button>
   </div>
 
-  <input id="importSaveInput" type="file" accept=".json" style="display:none;">
+  <script src="config.js"></script>
   <script src="data.js"></script>
   <script src="ui_canvas.js"></script>
   <script src="ui_screens.js"></script>

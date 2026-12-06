@@ -1,9 +1,13 @@
-// PvZ Web Port 1.0.2 — Data, Localization, Sprite Cleaner, Audio & Cross-Save Storage
+// PvZ Web Port 1.0.3 — Data, Localization, Sprite Cleaner, Audio & Cloudflare Cloud Auth
 const SCREEN_W = 1280;
 const SCREEN_H = 720;
 const GRID_COLS = 9;
 const GRID_ROWS = 5;
-const VERSION_TEXT = "Версия 1.0.2";
+const APP_VERSION = "1.0.3";
+const VERSION_TEXT = "Версия 1.0.3";
+const CLOUD_API_URL = ((window.PVZ_CLOUD_CONFIG && window.PVZ_CLOUD_CONFIG.apiUrl) || "").replace(/\/+$/, "");
+const CRED_RE = /^[A-Za-z0-9_]{4,8}$/;
+const UID_RE = /^\d{8}$/;
 
 const X_LINES = [229, 304, 377, 453, 530, 608, 679, 756, 818, 909];
 const Y_LINES = [198, 303.5, 387.0, 470.5, 554.0, 660];
@@ -45,24 +49,29 @@ const LANG = {
     unlocked_lbl: "Открыто", unlock_wave: "Волна {w}",
     cost_lbl: "Цена", hp_lbl: "Здоровье", cd_lbl: "Перезарядка", armor_lbl: "Броня", speed_lbl: "Скорость",
     create_title: "Создание аккаунта", login_title: "Вход в аккаунт",
-    create_hint_top: "Придумайте ID из 8 цифр. Обязательно запомните его!",
-    login_hint_top: "Введите свой ID из 8 цифр для входа.",
-    login_hint_sub: "Аккаунт сохраняется в том же формате, что и на ПК (.json).",
+    create_hint_top: "Юзернейм и пароль (4–8 симв.: A-Z, a-z, 0-9, _) + ID (8 цифр)",
+    login_hint_top: "Введите юзернейм и пароль для входа.",
+    login_hint_sub: "Забыли пароль? Восстановите по 8-значному ID в Поддержке на сайте.",
+    username_lbl: "Юзернейм (4–8 симв.)", password_lbl: "Пароль (4–8 симв.)",
+    id_lbl: "8-значный ID (для восстановления)",
+    id_recovery_note: "Сохраните свой 8-значный ID! Он поможет восстановить аккаунт в Поддержке, если забудете пароль.",
+    your_user: "Игрок", your_id: "ID восст.",
+    guest_outdated: "Гость — аккаунты только в новой версии",
     confirm: "Подтвердить", err_need_acc: "Сначала создайте или войдите в аккаунт!",
-    err_id_taken: "Этот ID уже занят!", err_id_not_found: "Аккаунт не найден.",
-    err_id_len: "ID должен состоять ровно из 8 цифр.",
+    err_old_ver: "Играйте за гостя! Войти или создать аккаунт только на новой версии.",
+    err_user_fmt: "Юзернейм: 4–8 символов (только A-Z, a-z, 0-9, _).",
+    err_pass_fmt: "Пароль: 4–8 символов (только A-Z, a-z, 0-9, _).",
+    err_id_taken: "Этот ID или юзернейм уже занят!", err_id_not_found: "Неверный юзернейм или пароль.",
+    err_id_len: "ID должен состоять строго из 8 цифр.",
+    err_offline: "Сервер не отвечает. Попробуйте позже.",
     loading_tips: ["Рекомендуем играть не в полном экране,", "для лучшего качества картинки."],
     author_text: "Автор игры: TikTok - @demidius01",
     playing_now: "Играет", paused_now: "Пауза",
     zombies_ate: "ЗОМБИ СЪЕЛИ ВАШИ МОЗГИ!", you_win: "ПОБЕДА!", wave_announce: "ВОЛНА {w}",
     play_again: "Заново (R)", to_menu: "В меню (Esc)",
-    export_json: "Экспорт .json", import_json: "Импорт .json",
-    copy_sync: "Ссылка переноса", paste_sync: "Вставить код",
-    pc_connected: "ПК-сейвы (Documents\\PvZ_Saves) подключены",
-    pc_login_oneclick: "Войти с ПК: {id}",
-    sync_copied: "Ссылка переноса скопирована!",
-    sync_imported: "Аккаунт загружен! ID: {id}",
-    sync_bad: "Неверный код или ссылка переноса",
+    sync_now: "Синхр. облако", open_support: "Поддержка",
+    forgot_btn: "Забыли пароль? Поддержка",
+    sync_copied: "Прогресс синхронизирован с сервером!",
     sync_need_acc: "Сначала войдите в аккаунт!",
     how_to_play_text: [
       "1. Сажай растения на грядки, выбирая карточки сверху.",
@@ -91,24 +100,29 @@ const LANG = {
     unlocked_lbl: "Unlocked", unlock_wave: "Wave {w}",
     cost_lbl: "Sun Cost", hp_lbl: "Health", cd_lbl: "Recharge", armor_lbl: "Armor", speed_lbl: "Speed",
     create_title: "Create Account", login_title: "Account Login",
-    create_hint_top: "Pick an 8-digit ID. Make sure to remember it!",
-    login_hint_top: "Enter your saved 8-digit ID to log in.",
-    login_hint_sub: "Account format matches desktop .exe/.py saves (.json).",
+    create_hint_top: "Username & Password (4–8 chars: A-Z, a-z, 0-9, _) + 8-digit ID",
+    login_hint_top: "Enter your username and password to sign in.",
+    login_hint_sub: "Forgot password? Recover via 8-digit ID in Support.",
+    username_lbl: "Username (4–8 chars)", password_lbl: "Password (4–8 chars)",
+    id_lbl: "8-digit ID (for recovery)",
+    id_recovery_note: "Save your 8-digit ID! It helps recover your account in Support if you forget your password.",
+    your_user: "Player", your_id: "Rec. ID",
+    guest_outdated: "Guest — accounts work on latest version only",
     confirm: "Confirm", err_need_acc: "Create or sign in to an account first!",
-    err_id_taken: "This ID is already taken!", err_id_not_found: "Account not found.",
+    err_old_ver: "Play as Guest! Sign in or register on the latest version only.",
+    err_user_fmt: "Username: 4–8 chars (only A-Z, a-z, 0-9, _).",
+    err_pass_fmt: "Password: 4–8 chars (only A-Z, a-z, 0-9, _).",
+    err_id_taken: "This ID or username is already taken!", err_id_not_found: "Invalid username or password.",
     err_id_len: "ID must be exactly 8 digits.",
+    err_offline: "Cloud server unreachable. Try again later.",
     loading_tips: ["Windowed mode is recommended", "for the sharpest visual quality."],
     author_text: "Game Author: TikTok - @demidius01",
     playing_now: "Playing", paused_now: "Paused",
     zombies_ate: "ZOMBIES ATE YOUR BRAINS!", you_win: "YOU WIN!", wave_announce: "WAVE {w}",
     play_again: "Restart (R)", to_menu: "Menu (Esc)",
-    export_json: "Export .json", import_json: "Import .json",
-    copy_sync: "Transfer Link", paste_sync: "Paste Code",
-    pc_connected: "PC Saves (Documents\\PvZ_Saves) connected",
-    pc_login_oneclick: "Quick PC Login: {id}",
-    sync_copied: "Transfer link copied!",
-    sync_imported: "Account loaded! ID: {id}",
-    sync_bad: "Invalid transfer code or link",
+    sync_now: "Sync Cloud", open_support: "Support",
+    forgot_btn: "Forgot password? Support",
+    sync_copied: "Progress synced with cloud server!",
     sync_need_acc: "Sign in to an account first!",
     how_to_play_text: [
       "1. Plant defenders on the lawn using seed packets.",
@@ -137,24 +151,29 @@ const LANG = {
     unlocked_lbl: "Адкрыта", unlock_wave: "Хваля {w}",
     cost_lbl: "Кошт", hp_lbl: "Здароўе", cd_lbl: "Перазарадка", armor_lbl: "Браня", speed_lbl: "Хуткасць",
     create_title: "Стварэнне акаўнта", login_title: "Уваход у акаўнт",
-    create_hint_top: "Прыдумайце ID з 8 лічбаў. Запомніце яго!",
-    login_hint_top: "Увядзіце свой стары ID з 8 лічбаў.",
-    login_hint_sub: "Фармат акаўнта супадае з ПК-версіямі (.json).",
+    create_hint_top: "Юзернэйм і пароль (4–8 сімв.: A-Z, a-z, 0-9, _) + ID (8 лічбаў)",
+    login_hint_top: "Увядзіце юзернэйм і пароль для ўваходу.",
+    login_hint_sub: "Забылі пароль? Аднавіце па 8-значным ID у Падтрымцы.",
+    username_lbl: "Юзернэйм (4–8 сімв.)", password_lbl: "Пароль (4–8 сімв.)",
+    id_lbl: "8-значны ID (для аднаўлення)",
+    id_recovery_note: "Запішыце ваш 8-значны ID! Ён дапаможа аднавіць акаўнт у Падтрымцы, калі забудзеце пароль.",
+    your_user: "Гулец", your_id: "ID аднаўл.",
+    guest_outdated: "Госць — акаўнты толькі ў новай версіі",
     confirm: "Пацвердзіць", err_need_acc: "Спачатку стварыце або ўвайдзіце ў акаўнт!",
-    err_id_taken: "Гэты ID ужо заняты!", err_id_not_found: "Акаўнт не знойдзены.",
-    err_id_len: "ID павінен складацца роўна з 8 лічбаў.",
+    err_old_ver: "Гуляйце за госця! Увайсці або стварыць акаўнт толькі на новай версіі.",
+    err_user_fmt: "Юзернэйм: 4–8 сімвалаў (толькі A-Z, a-z, 0-9, _).",
+    err_pass_fmt: "Пароль: 4–8 сімвалаў (толькі A-Z, a-z, 0-9, _).",
+    err_id_taken: "Гэты ID або юзернэйм ужо заняты!", err_id_not_found: "Няправільны юзернэйм або пароль.",
+    err_id_len: "ID павінен складацца строга з 8 лічбаў.",
+    err_offline: "Сервер не адказвае. Паспрабуйце пазней.",
     loading_tips: ["Рэкамендуем гуляць не ў поўным экране,", "для лепшай якасці выявы."],
     author_text: "Аўтар гульні: TikTok - @demidius01",
     playing_now: "Грае", paused_now: "Паўза",
     zombies_ate: "ЗОМБІ З'ЕЛІ ВАШЫ МАЗГІ!", you_win: "ПЕРАМОГА!", wave_announce: "ХВАЛЯ {w}",
     play_again: "Нанава (R)", to_menu: "У меню (Esc)",
-    export_json: "Экспарт .json", import_json: "Імпарт .json",
-    copy_sync: "Спасылка пераносу", paste_sync: "Уставіць код",
-    pc_connected: "ПК-сэйвы (Documents\\PvZ_Saves) падключаны",
-    pc_login_oneclick: "Увайсці з ПК: {id}",
-    sync_copied: "Спасылка пераносу скапіявана!",
-    sync_imported: "Акаўнт загружаны! ID: {id}",
-    sync_bad: "Няправільны код або спасылка",
+    sync_now: "Сінхр. воблака", open_support: "Падтрымка",
+    forgot_btn: "Забылі пароль? Падтрымка",
+    sync_copied: "Дадзеныя сінхранізаваны з серверам!",
     sync_need_acc: "Спачатку увайдзіце ў акаўнт!",
     how_to_play_text: [
       "1. Саджай расліны на градкі, выбіраючы карткі зверху.",
@@ -198,25 +217,21 @@ const ALMANAC_DATA = {
   },
 };
 
-// Account & Save system (localStorage + live bridge to server.py or desktop pvz.exe/pvz.py -> Documents/PvZ_Saves)
-let serverSyncAvailable = false;
-let API_BASE = "";
-let pcBridgeAccount = "";
-let pcBridgeAccounts = [];
-let syncStatusMsg = "";
-let syncStatusColor = "#68ca58";
-let syncStatusUntil = 0;
+// Cloud Account & Save System (Cloudflare Workers + D1 SQLite)
 let currentUserId = null;
+let currentUsername = null;
+let currentToken = null;
 let bestWave = 0;
 let bestKills = 0;
 let unlockedPlants = ["sunflower", "peashooter", "wallnut"];
 let unlockedZombies = ["zombie"];
+let cloudLatestVersion = APP_VERSION;
+let isOutdatedClient = false;
+let syncStatusMsg = "";
+let syncStatusColor = "#68ca58";
+let syncStatusUntil = 0;
 
-const LS_ACC_PREFIX = "pvz_acc_";
-const LS_SET_PREFIX = "pvz_set_";
-const LS_CURR_KEY = "pvz_current_account";
-const PUBLIC_PLAY_URL = "https://demid815.github.io/pvz-game/play.html";
-const LOCAL_BRIDGE_URL = "http://127.0.0.1:27750";
+const LS_CLOUD_TOKEN = "pvz_cloud_token_v3";
 
 function setSyncStatus(msg, isErr = false) {
   syncStatusMsg = msg || "";
@@ -224,241 +239,144 @@ function setSyncStatus(msg, isErr = false) {
   syncStatusUntil = performance.now() + 5000;
 }
 
-function encodeUtf8Base64Url(str) {
-  const bytes = new TextEncoder().encode(str);
-  let bin = "";
-  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
-  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+function newRandom8DigitId() {
+  return String(10000000 + Math.floor(Math.random() * 90000000));
 }
 
-function decodeUtf8Base64Url(tok) {
-  let b64 = tok.replace(/-/g, "+").replace(/_/g, "/");
-  while (b64.length % 4) b64 += "=";
-  const bin = atob(b64);
-  const bytes = new Uint8Array(bin.length);
-  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return new TextDecoder().decode(bytes);
-}
-
-function buildSyncUrl(uid) {
-  if (!uid || !/^\d{8}$/.test(uid)) return "";
-  const prog = loadProgress(uid) || {
-    best_wave: bestWave, best_kills: bestKills,
-    unlocked_plants: unlockedPlants, unlocked_zombies: unlockedZombies,
-  };
-  const sett = {};
-  for (const k of Object.keys(DEFAULT_SETTINGS)) sett[k] = SETTINGS[k];
-  const payload = JSON.stringify({ u: uid, p: prog, s: sett });
-  return `${PUBLIC_PLAY_URL}?sync=${encodeUtf8Base64Url(payload)}`;
-}
-
-function importSyncToken(raw) {
-  if (!raw || typeof raw !== "string") return { ok: false };
-  let txt = raw.trim();
+async function cloudFetch(method, path, payload = null, token = null) {
+  const base = (window.PVZ_CLOUD_CONFIG && window.PVZ_CLOUD_CONFIG.apiUrl) || CLOUD_API_URL;
+  if (!base) return { status: 0, data: { ok: false, message: t("err_offline") } };
+  const headers = { "X-PvZ-Version": APP_VERSION };
+  if (token) headers["Authorization"] = "Bearer " + token;
+  const opts = { method, headers, cache: "no-store" };
+  if (payload !== null) {
+    headers["Content-Type"] = "application/json";
+    opts.body = JSON.stringify(payload);
+  }
   try {
-    if (txt.includes("sync=")) {
-      const u = new URL(txt.startsWith("http") ? txt : ("https://x/" + txt.replace(/^\/+/, "")));
-      const qp = u.searchParams.get("sync");
-      if (qp) txt = qp.trim();
-    }
-    let obj = null;
-    if (txt.startsWith("{")) {
-      obj = JSON.parse(txt);
-    } else {
-      if (txt.toUpperCase().startsWith("PVZ1-")) txt = txt.slice(5).trim();
-      obj = JSON.parse(decodeUtf8Base64Url(txt));
-    }
-    if (!obj || typeof obj !== "object") return { ok: false };
-    const uid = String(obj.u || currentUserId || "").trim();
-    if (!/^\d{8}$/.test(uid)) return { ok: false };
-    const prog = (obj.p && typeof obj.p === "object") ? obj.p : ("best_wave" in obj ? obj : null);
-    if (!prog || typeof prog !== "object") return { ok: false };
-    const sett = (obj.s && typeof obj.s === "object") ? obj.s : null;
-    currentUserId = uid;
-    saveProgress(uid, prog);
-    if (sett) {
-      for (const k of Object.keys(DEFAULT_SETTINGS)) {
-        if (k in sett) SETTINGS[k] = sett[k];
-      }
-      saveUserSettings(uid);
-    }
-    saveCurrentAccount(uid);
-    updateBestScores();
-    loadUserSettings(uid);
-    return { ok: true, uid };
+    const r = await fetch(base.replace(/\/+$/, "") + path, opts);
+    const data = await r.json().catch(() => ({ ok: false }));
+    return { status: r.status, data };
   } catch (_) {
-    return { ok: false };
+    return { status: 0, data: { ok: false, message: t("err_offline") } };
   }
 }
 
-function consumeSyncUrlParam() {
-  try {
-    const url = new URL(location.href);
-    const tok = url.searchParams.get("sync");
-    if (!tok) return false;
-    const res = importSyncToken(tok);
-    if (res.ok) {
-      url.searchParams.delete("sync");
-      history.replaceState(null, "", url.pathname + url.search + url.hash);
-      setSyncStatus(t("sync_imported").replace("{id}", res.uid), false);
-      return true;
-    }
-  } catch (_) {}
-  return false;
-}
-
-async function _probeEndpoint(base) {
-  const ctrl = new AbortController();
-  const tm = setTimeout(() => ctrl.abort(), 700);
-  try {
-    const r = await fetch(`${base}/api/ping`, { cache: "no-store", signal: ctrl.signal });
-    clearTimeout(tm);
-    if (r.ok) {
-      const j = await r.json();
-      if (j && j.ok) return j;
-    }
-  } catch (_) {
-    clearTimeout(tm);
-  }
-  return null;
-}
-
-async function checkServerSync(allowBridge = false) {
-  const tryLocalOrigin = location.protocol !== "file:" && !location.hostname.endsWith("github.io");
-  const candidates = [];
-  if (tryLocalOrigin) candidates.push("");
-  if (allowBridge && (location.hostname !== "127.0.0.1" && location.hostname !== "localhost" || API_BASE === LOCAL_BRIDGE_URL || !tryLocalOrigin)) {
-    candidates.push(LOCAL_BRIDGE_URL);
-  } else if (allowBridge && tryLocalOrigin && !serverSyncAvailable) {
-    candidates.push(LOCAL_BRIDGE_URL);
-  }
-  for (const base of candidates) {
-    const j = await _probeEndpoint(base);
-    if (j) {
-      serverSyncAvailable = true;
-      API_BASE = base;
-      pcBridgeAccount = j.current_account || "";
-      pcBridgeAccounts = Array.isArray(j.accounts) ? j.accounts : [];
-      if (!currentUserId && j.current_account && base === "") {
-        currentUserId = j.current_account;
-        localStorage.setItem(LS_CURR_KEY, currentUserId);
-        await syncPullAccount(currentUserId);
-      }
-      return true;
+function applyCloudProfile(data, persistToken = true) {
+  currentUserId = String(data.id || "");
+  currentUsername = String(data.username || "");
+  if (data.token) {
+    currentToken = String(data.token);
+    if (persistToken) {
+      try { localStorage.setItem(LS_CLOUD_TOKEN, currentToken); } catch (_) {}
     }
   }
-  return false;
-}
-
-async function syncPullAccount(uid) {
-  if (!serverSyncAvailable || !uid) return false;
-  let found = false;
-  try {
-    const r1 = await fetch(`${API_BASE}/api/account/${uid}`, { cache: "no-store" });
-    if (r1.ok) {
-      const d = await r1.json();
-      if (d && d.exists && d.data) {
-        localStorage.setItem(LS_ACC_PREFIX + uid, JSON.stringify(d.data));
-        found = true;
-      }
-    }
-    const r2 = await fetch(`${API_BASE}/api/settings/${uid}`, { cache: "no-store" });
-    if (r2.ok) {
-      const s = await r2.json();
-      if (s && s.exists && s.data) {
-        localStorage.setItem(LS_SET_PREFIX + uid, JSON.stringify(s.data));
-      }
-    }
-    if (found) {
-      updateBestScores();
-      loadUserSettings(uid);
-    }
-  } catch (_) {}
-  return found;
-}
-
-function loadProgress(uid) {
-  if (!uid) return null;
-  try {
-    const raw = localStorage.getItem(LS_ACC_PREFIX + uid);
-    return raw ? JSON.parse(raw) : null;
-  } catch (_) { return null; }
-}
-
-function saveProgress(uid, data) {
-  if (!uid) return;
-  try { localStorage.setItem(LS_ACC_PREFIX + uid, JSON.stringify(data)); } catch (_) {}
-  if (serverSyncAvailable) {
-    fetch(`${API_BASE}/api/account/${uid}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    }).catch(() => {});
-  }
-}
-
-function loadUserSettings(uid) {
+  const p = data.progress || {};
+  bestWave = Number(p.best_wave || 0);
+  bestKills = Number(p.best_kills || 0);
+  unlockedPlants = Array.isArray(p.unlocked_plants) && p.unlocked_plants.length ? [...p.unlocked_plants] : ["sunflower", "peashooter", "wallnut"];
+  unlockedZombies = Array.isArray(p.unlocked_zombies) && p.unlocked_zombies.length ? [...p.unlocked_zombies] : ["zombie"];
+  const s = data.settings || {};
   SETTINGS = { ...DEFAULT_SETTINGS };
-  if (!uid) return;
-  try {
-    const raw = localStorage.getItem(LS_SET_PREFIX + uid);
-    if (raw) {
-      const data = JSON.parse(raw);
-      for (const k of Object.keys(DEFAULT_SETTINGS)) {
-        if (k in data) SETTINGS[k] = data[k];
-      }
+  for (const k of Object.keys(DEFAULT_SETTINGS)) {
+    if (k in s) SETTINGS[k] = s[k];
+  }
+  if (typeof audioEl !== "undefined") audioEl.volume = (SETTINGS.music_volume || 50) / 100;
+}
+
+function logoutCloud() {
+  currentUserId = null;
+  currentUsername = null;
+  currentToken = null;
+  bestWave = 0;
+  bestKills = 0;
+  unlockedPlants = ["sunflower", "peashooter", "wallnut"];
+  unlockedZombies = ["zombie"];
+  SETTINGS = { ...DEFAULT_SETTINGS };
+  try { localStorage.removeItem(LS_CLOUD_TOKEN); } catch (_) {}
+}
+
+async function checkCloudVersion() {
+  const { status, data } = await cloudFetch("GET", "/api/version");
+  if (status === 200 && data && data.latest_version) {
+    cloudLatestVersion = String(data.latest_version);
+    isOutdatedClient = (cloudLatestVersion !== APP_VERSION);
+    if (isOutdatedClient && currentUserId) logoutCloud();
+  }
+  return !isOutdatedClient;
+}
+
+async function restoreCloudSession() {
+  await checkCloudVersion();
+  if (isOutdatedClient) {
+    logoutCloud();
+    return false;
+  }
+  let tok = "";
+  try { tok = (localStorage.getItem(LS_CLOUD_TOKEN) || "").trim(); } catch (_) {}
+  if (!tok) return false;
+  const { status, data } = await cloudFetch("GET", "/api/me", null, tok);
+  if (status === 426) {
+    isOutdatedClient = true;
+    logoutCloud();
+    return false;
+  }
+  if (status === 200 && data && data.ok) {
+    currentToken = tok;
+    applyCloudProfile(data, false);
+    return true;
+  }
+  if (status === 401) {
+    try { localStorage.removeItem(LS_CLOUD_TOKEN); } catch (_) {}
+  }
+  return false;
+}
+
+async function saveCloudProgress(resetProgress = false, includeSettings = true) {
+  if (!currentToken || !currentUserId || isOutdatedClient) return false;
+  const payload = {
+    version: APP_VERSION,
+    reset_progress: Boolean(resetProgress),
+    progress: {
+      best_wave: bestWave,
+      best_kills: bestKills,
+      unlocked_plants: [...unlockedPlants],
+      unlocked_zombies: [...unlockedZombies],
+    },
+  };
+  if (includeSettings) {
+    const s = {};
+    for (const k of Object.keys(DEFAULT_SETTINGS)) s[k] = SETTINGS[k];
+    payload.settings = s;
+  }
+  const { status, data } = await cloudFetch("POST", "/api/save", payload, currentToken);
+  if (status === 426) {
+    isOutdatedClient = true;
+    logoutCloud();
+    return false;
+  }
+  if (status === 200 && data && data.ok && !resetProgress && data.progress) {
+    const p = data.progress;
+    bestWave = Math.max(bestWave, Number(p.best_wave || 0));
+    bestKills = Math.max(bestKills, Number(p.best_kills || 0));
+    if (Array.isArray(p.unlocked_plants)) {
+      p.unlocked_plants.forEach(pl => { if (!unlockedPlants.includes(pl)) unlockedPlants.push(pl); });
     }
-  } catch (_) {}
+    if (Array.isArray(p.unlocked_zombies)) {
+      p.unlocked_zombies.forEach(zb => { if (!unlockedZombies.includes(zb)) unlockedZombies.push(zb); });
+    }
+    return true;
+  }
+  return false;
 }
 
 function saveUserSettings(uid) {
-  if (!uid) return;
-  const data = {};
-  for (const k of Object.keys(DEFAULT_SETTINGS)) data[k] = SETTINGS[k];
-  try { localStorage.setItem(LS_SET_PREFIX + uid, JSON.stringify(data)); } catch (_) {}
-  if (serverSyncAvailable) {
-    fetch(`${API_BASE}/api/settings/${uid}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data),
-    }).catch(() => {});
-  }
+  if (uid && currentToken && !isOutdatedClient) saveCloudProgress(false, true);
 }
 
-function saveCurrentAccount(uid) {
-  try { localStorage.setItem(LS_CURR_KEY, uid || ""); } catch (_) {}
-  if (serverSyncAvailable) {
-    fetch(`${API_BASE}/api/current_account`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ uid: uid || "" }),
-    }).catch(() => {});
-  }
-}
+function updateBestScores() {}
 
-function updateBestScores() {
-  unlockedPlants = ["sunflower", "peashooter", "wallnut"];
-  unlockedZombies = ["zombie"];
-  bestWave = 0;
-  bestKills = 0;
-  if (!currentUserId) return;
-  const data = loadProgress(currentUserId);
-  if (!data) return;
-  bestWave = data.best_wave || 0;
-  bestKills = data.best_kills || 0;
-  unlockedPlants = data.unlocked_plants || ["sunflower", "peashooter", "wallnut"];
-  unlockedZombies = data.unlocked_zombies || ["zombie"];
-}
-
-function initAccountFromStorage() {
-  if (consumeSyncUrlParam()) return;
-  const saved = (localStorage.getItem(LS_CURR_KEY) || "").trim();
-  if (saved && loadProgress(saved)) {
-    currentUserId = saved;
-    updateBestScores();
-    loadUserSettings(currentUserId);
-  }
-}
+function initAccountFromStorage() {}
 
 // Sprite Loader with clean green/black background removal matching pvz.py
 const SPRITE_SPECS = {

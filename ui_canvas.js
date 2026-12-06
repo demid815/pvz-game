@@ -404,25 +404,33 @@ function getPauseRects() {
   };
 }
 
-function getAccountRects() {
-  const modal = { x: 330, y: 82, w: 620, h: 556 };
-  const padKeys = [];
-  const labels = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "C", "0", "⌫"];
-  const kw = 86, kh = 38, gap = 10;
-  const startX = modal.x + (modal.w - (3 * kw + 2 * gap)) / 2;
-  const startY = modal.y + 266;
-  labels.forEach((lbl, idx) => {
-    const col = idx % 3, row = Math.floor(idx / 3);
-    padKeys.push({ label: lbl, x: startX + col * (kw + gap), y: startY + row * (kh + 8), w: kw, h: kh });
-  });
+function getAccountRects(isCreate = true) {
+  if (isCreate) {
+    const modal = { x: 290, y: 56, w: 700, h: 608 };
+    return {
+      modal,
+      field_user: { x: modal.x + 60, y: modal.y + 132, w: modal.w - 120, h: 44 },
+      field_pass: { x: modal.x + 60, y: modal.y + 210, w: modal.w - 182, h: 44 },
+      toggle_pass: { x: modal.x + modal.w - 114, y: modal.y + 210, w: 54, h: 44 },
+      field_id: { x: modal.x + 60, y: modal.y + 288, w: modal.w - 182, h: 44 },
+      gen_id: { x: modal.x + modal.w - 114, y: modal.y + 288, w: 54, h: 44 },
+      forgot_btn: { x: 0, y: 0, w: 0, h: 0 },
+      submit: { x: modal.x + 60, y: modal.y + modal.h - 66, w: 280, h: 46 },
+      cancel: { x: modal.x + modal.w - 230, y: modal.y + modal.h - 66, w: 170, h: 46 },
+      back: { x: 24, y: 20, w: 140, h: 46 },
+    };
+  }
+  const modal = { x: 310, y: 100, w: 660, h: 512 };
   return {
     modal,
-    input: { x: modal.x + 80, y: modal.y + 124, w: modal.w - 160, h: 50 },
-    pcQuick: { x: modal.x + 120, y: modal.y + 216, w: modal.w - 240, h: 34 },
-    padKeys,
-    submit: { x: modal.x + 48, y: modal.y + modal.h - 68, w: 226, h: 46 },
-    importBtn: { x: modal.x + 286, y: modal.y + modal.h - 68, w: 158, h: 46 },
-    cancel: { x: modal.x + 456, y: modal.y + modal.h - 68, w: 116, h: 46 },
+    field_user: { x: modal.x + 60, y: modal.y + 150, w: modal.w - 120, h: 46 },
+    field_pass: { x: modal.x + 60, y: modal.y + 232, w: modal.w - 182, h: 46 },
+    toggle_pass: { x: modal.x + modal.w - 114, y: modal.y + 232, w: 54, h: 46 },
+    field_id: { x: 0, y: 0, w: 0, h: 0 },
+    gen_id: { x: 0, y: 0, w: 0, h: 0 },
+    forgot_btn: { x: modal.x + 90, y: modal.y + 298, w: modal.w - 180, h: 38 },
+    submit: { x: modal.x + 60, y: modal.y + modal.h - 66, w: 270, h: 46 },
+    cancel: { x: modal.x + modal.w - 230, y: modal.y + modal.h - 66, w: 170, h: 46 },
     back: { x: 24, y: 20, w: 140, h: 46 },
   };
 }

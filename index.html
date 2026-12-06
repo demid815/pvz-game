@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Plants vs Zombies — Официальный сайт и веб-версия 1.0.2</title>
+  <title>Plants vs Zombies — Официальный сайт и веб-версия 1.0.3</title>
   <link rel="icon" type="image/png" href="images/sun.png">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -16,9 +16,9 @@
       </a>
       <nav class="nav">
         <a href="#features">О проекте</a>
-        <a href="#almanac">Персонажи</a>
-        <a href="#downloads">Скачать на ПК</a>
-        <a href="#sync">Аккаунты</a>
+        <a href="#downloads">Скачать</a>
+        <a href="#support" class="nav-keep">Поддержка</a>
+        <a href="antivirus.html" target="_blank" rel="noopener noreferrer" class="nav-keep">🛡 Антивирус?</a>
         <a href="play.html" class="nav-cta">▶ Играть в браузере</a>
       </nav>
     </div>
@@ -28,26 +28,27 @@
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="badge-ver">✨ Новая версия 1.0.2 — уже на сайте и в браузере!</div>
+          <div class="badge-ver">✨ Новая версия 1.0.3 — общий облачный сервер, Поддержка и аккаунты!</div>
           <h1>Защити дом от орд зомби в <span>Plants vs Zombies</span></h1>
           <p class="hero-desc">
-            Классическая аркадная оборона газона с обновлённым интерфейсом, Альманахом, встроенным музыкальным плеером и системой 8-значных аккаунтов. Играйте на ПК или прямо в браузере на телефоне и компьютере!
+            Классическая аркадная оборона газона с общим 24/7 облачным сервером Cloudflare для ПК (<code>.exe</code> / <code>.py</code>), браузера и телефона! Уникальные аккаунты с юзернеймом, паролем и 8-значным ID восстановления.
           </p>
           <div class="hero-actions">
             <a href="play.html" class="btn btn-primary">▶ Играть прямо в браузере</a>
-            <a href="#downloads" class="btn btn-amber">⬇ Скачать 1.0.2 для ПК</a>
-            <a href="#sync" class="btn btn-outline">📱 Как играть с телефона</a>
+            <a href="#downloads" class="btn btn-amber">⬇ Скачать 1.0.3 для ПК</a>
+            <a href="#support" class="btn btn-outline">💬 Поддержка</a>
+            <a href="antivirus.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🛡 Почему ругается антивирус?</a>
           </div>
           <div class="hero-meta">
-            <span>🌻 6 растений и 6 видов зомби</span>
-            <span>💾 Единые 8-значные аккаунты (.json)</span>
-            <span>📱 Адаптировано под сенсорный экран</span>
+            <span>☁️ Общий сервер 24/7 (без нагрузки на ПК)</span>
+            <span>🔒 Уникальные Юзернейм + Пароль + ID</span>
+            <span>📱 Адаптировано под телефон без APK</span>
           </div>
         </div>
         <div class="hero-preview">
           <img src="images/menu.png" alt="Главное меню Plants vs Zombies">
           <div class="preview-caption">
-            <span>Актуальный релиз: <strong>v1.0.2</strong></span>
+            <span>Актуальный релиз: <strong>v1.0.3</strong></span>
             <span>Автор: <strong>TikTok @demidius01</strong></span>
           </div>
         </div>
@@ -57,29 +58,29 @@
     <section id="features" class="section">
       <div class="container">
         <div class="section-head">
-          <h2>Что нового в обновлении 1.0.2</h2>
-          <p>Свежая сборка исправила старые ошибки и добавила полноценный кроссплатформенный веб-порт.</p>
+          <h2>Что нового в обновлении 1.0.3</h2>
+          <p>Переход на единый облачный сервер и полная защита аккаунтов от дубликатов.</p>
         </div>
         <div class="features-grid">
           <div class="feature-card">
-            <div class="feature-icon">🪦</div>
-            <h3>Наклонный UI на могиле</h3>
-            <p>Кнопки главного меню и заголовок теперь точно ложатся под угол каменных пазов надгробия с плавной подсветкой при наведении.</p>
+            <div class="feature-icon">☁️</div>
+            <h3>Общий сервер 24/7</h3>
+            <p>Аккаунты, рекорды и настройки хранятся в облачной базе Cloudflare D1 с нулевой нагрузкой на ваш компьютер — прогресс единый для <code>.exe</code>, <code>.py</code>, браузера и телефона.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">⚙️</div>
-            <h3>Без зависаний в Настройках</h3>
-            <p>Исправлен баг, из-за которого при открытии настроек во время волны зомби замирали и не продолжали движение.</p>
+            <div class="feature-icon">🔐</div>
+            <h3>Юзер + Пароль + 8-значный ID</h3>
+            <p>Вход по юзернейму и паролю (4–8 символов <code>A-Z, a-z, 0-9, _</code>). Невозможно создать два аккаунта с одинаковым ID или юзернеймом. ID используется для восстановления через Поддержку.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">📖</div>
-            <h3>Альманах и HUD</h3>
-            <p>Подробный Индекс с характеристиками, подсветка грядки при посадке, полоса прогресса волны, тумблеры и перемотка музыки.</p>
+            <div class="feature-icon">⛔</div>
+            <h3>Только новая версия для аккаунтов</h3>
+            <p>В старых версиях (1.0.1 / 1.0.2) доступна игра только в режиме <strong>Гостя</strong> — регистрация и вход разрешены только в актуальной версии <strong>1.0.3</strong>.</p>
           </div>
           <div class="feature-card">
-            <div class="feature-icon">📱</div>
-            <h3>Оптимизация под телефон</h3>
-            <p>Играйте в браузере смартфона без установки APK: точный touch-ввод, увеличенная зона сбора солнца и адаптивный экран.</p>
+            <div class="feature-icon">💬</div>
+            <h3>Поддержка и разбор антивируса</h3>
+            <p>Добавлена система жалоб и восстановления аккаунтов с ответами от автора, а также отдельная <a href="antivirus.html" target="_blank" rel="noopener noreferrer" style="color:var(--gold); text-decoration:underline;">вкладка про антивирус</a>.</p>
           </div>
         </div>
       </div>
@@ -203,7 +204,7 @@
       <div class="container">
         <div class="section-head">
           <h2>Скачать любую версию для ПК (Windows)</h2>
-          <p>Все сборки от первой бета-версии до актуального релиза 1.0.2 доступны бесплатно.</p>
+          <p>Актуальная сборка для аккаунтов — <strong>1.0.3</strong>. Старые версии (1.0.2 и ниже) работают только в режиме Гостя. <a href="antivirus.html" target="_blank" rel="noopener noreferrer" style="color:var(--gold); text-decoration:underline;">Почему может ругаться антивирус? (открыть в новой вкладке)</a></p>
         </div>
         <div id="downloads-grid" class="downloads-list"></div>
       </div>
@@ -213,18 +214,118 @@
       <div class="container">
         <div class="sync-banner">
           <div>
-            <h3>Единые аккаунты (.exe / .py / браузер) и игра с телефона</h3>
+            <h3>Единые облачные аккаунты (.exe / .py / браузер / телефон)</h3>
             <p>
-              В браузерной версии используется тот же формат <strong>8-значных ID</strong> и JSON-сейвов <span class="code-pill">Documents\PvZ_Saves</span>.
+              Все аккаунты версии <strong>1.0.3</strong> сохраняются на общем 24/7 сервере Cloudflare — база уникальна, поэтому <strong>нельзя создать два аккаунта с одинаковым ID или юзернеймом</strong>.
             </p>
             <p>
-              • <strong>На одном ПК:</strong> если запущена игра (<span class="code-pill">PvZ_Game 1.0.2.exe</span> или <span class="code-pill">pvz.py</span>) или <span class="code-pill">server.py</span>, можно войти в тот же ID прямо на сайте — прогресс автоматически синхронизируется с <span class="code-pill">PvZ_Saves</span>.<br>
-              • <strong>Для телефона и другого устройства:</strong> в Настройках (.exe, .py и в браузере) нажмите <strong>«Ссылка (браузер)» / «Ссылка переноса»</strong> или <strong>Экспорт / Импорт .json</strong>, чтобы перенести аккаунт в 1 клик.
+              • <strong>Вход:</strong> достаточно указать ваш <span class="code-pill">Юзернейм</span> и <span class="code-pill">Пароль</span> (от 4 до 8 символов <span class="code-pill">A-Z, a-z, 0-9, _</span>).<br>
+              • <strong>Восстановление:</strong> при регистрации выдаётся уникальный <strong>8-значный ID</strong> — сохраните его! Если забудете пароль, напишите в <a href="#support" style="color:var(--gold); text-decoration:underline;">Поддержку</a> ниже с этим ID, и автор восстановит доступ.
             </p>
           </div>
           <div style="display:flex; flex-direction:column; gap:12px;">
-            <a href="play.html" class="btn btn-primary" style="width:100%;">▶ Запустить в браузере (ПК / Телефон)</a>
+            <a href="play.html" class="btn btn-primary" style="width:100%;">▶ Запустить 1.0.3 в браузере (ПК / Телефон)</a>
+            <a href="antivirus.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline" style="width:100%;">🛡 Аргументы по антивирусу (новая вкладка)</a>
             <div class="dl-meta" style="text-align:center;">Работает в Chrome, Safari, Firefox без установки APK</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="support" class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2>Поддержка, жалобы и восстановление аккаунта</h2>
+          <p>Опишите проблему, пожалуйтесь или запросите восстановление пароля (укажите ваш 8-значный ID). Отвечать на обращения может только автор игры.</p>
+        </div>
+
+        <div class="support-grid">
+          <div class="sup-card">
+            <h3>Написать в поддержку</h3>
+            <form id="supportForm">
+              <div class="sup-field">
+                <label for="supAuthor">Ваш юзернейм или имя</label>
+                <input id="supAuthor" class="sup-input" maxlength="32" required placeholder="Например: Alex_99">
+              </div>
+              <div class="sup-field">
+                <label for="supCategory">Категория</label>
+                <select id="supCategory" class="sup-input">
+                  <option value="question">Вопрос по игре</option>
+                  <option value="complaint">Жалоба</option>
+                  <option value="bug">Ошибка / Баг</option>
+                  <option value="recovery">Восстановление аккаунта (забыл пароль)</option>
+                </select>
+              </div>
+              <div id="supIdHint" class="sup-field" style="display:none;">
+                <label for="supAccountId">Ваш 8-значный ID аккаунта (обязательно для восстановления)</label>
+                <input id="supAccountId" class="sup-input" maxlength="8" pattern="\d{8}" placeholder="Например: 48291044">
+                <div class="dl-meta" style="margin-top:4px; color:var(--gold);">ID не публикуется в общем списке — его увидит только автор игры.</div>
+              </div>
+              <div class="sup-field">
+                <label for="supSubject">Тема</label>
+                <input id="supSubject" class="sup-input" maxlength="100" required placeholder="Коротко опишите суть">
+              </div>
+              <div class="sup-field">
+                <label for="supMessage">Подробное сообщение</label>
+                <textarea id="supMessage" class="sup-input" maxlength="1500" required placeholder="Опишите ситуацию..."></textarea>
+              </div>
+              <button type="submit" class="btn btn-primary" style="width:100%;">📩 Отправить в поддержку</button>
+              <div id="supportSubmitMsg" class="sup-msg"></div>
+            </form>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:20px;">
+            <div class="sup-card">
+              <h3>Проверить ответ по коду обращения</h3>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input id="lookupTicketCode" class="sup-input" style="flex:1; min-width:160px;" placeholder="Например: SUP-4F9A2C">
+                <button id="lookupTicketBtn" type="button" class="btn btn-amber" style="padding:10px 18px;">Найти</button>
+              </div>
+              <div id="lookupResult"></div>
+            </div>
+
+            <div class="sup-card">
+              <h3>Последние публичные вопросы и жалобы</h3>
+              <div id="publicTicketsList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="margin-top:26px; text-align:right;">
+          <button id="adminToggleBtn" type="button" class="btn btn-outline" style="padding:8px 16px; font-size:0.88rem;">🛡 Панель автора (только для администратора)</button>
+        </div>
+
+        <div id="adminPanel" class="sup-card" style="display:none; margin-top:16px; border-color:var(--gold);">
+          <h3>🛡 Панель автора — ответы и восстановление аккаунтов</h3>
+          <div id="adminBootstrapBox" style="display:none; margin-bottom:12px;">
+            <p class="dl-meta" style="margin-bottom:8px;">Первый вход владельца: задайте постоянный пароль автора (от 6 символов). После создания он сохранится в облаке Cloudflare D1 в виде хэша, и только вы сможете отвечать на жалобы и восстанавливать аккаунты.</p>
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <input id="adminBootPass" type="password" class="sup-input" style="flex:1; min-width:180px;" placeholder="Придумайте пароль автора (от 6 символов)...">
+              <input id="adminBootConfirm" type="password" class="sup-input" style="flex:1; min-width:180px;" placeholder="Повторите пароль...">
+              <button id="adminBootBtn" type="button" class="btn btn-amber" style="padding:10px 20px;">Задать пароль автора</button>
+            </div>
+          </div>
+          <div id="adminAuthBox" style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;">
+            <input id="adminKeyInput" type="password" class="sup-input" style="flex:1; min-width:220px;" placeholder="Введите пароль автора...">
+            <button id="adminLoginBtn" type="button" class="btn btn-primary" style="padding:10px 20px;">Войти как автор</button>
+          </div>
+          <div id="adminMsg" class="sup-msg" style="margin-bottom:12px;"></div>
+
+          <div id="adminWorkBox" style="display:none;">
+            <div class="card-dark" style="margin-bottom:18px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+                <strong style="color:var(--gold);">Быстрый сброс пароля игрока (по Юзеру + 8-значному ID)</strong>
+                <button id="adminLogoutBtn" type="button" class="btn btn-outline" style="padding:6px 12px; font-size:0.82rem;">Выйти из админки</button>
+              </div>
+              <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                <input id="recUsername" class="sup-input" style="flex:1; min-width:140px;" placeholder="Юзернейм (4-8)">
+                <input id="recAccountId" class="sup-input" style="flex:1; min-width:140px;" placeholder="ID (8 цифр)">
+                <input id="recNewPass" class="sup-input" style="flex:1; min-width:140px;" placeholder="Новый пароль (4-8)">
+                <button id="recResetBtn" type="button" class="btn btn-amber" style="padding:9px 16px;">Сбросить пароль</button>
+              </div>
+              <div id="recMsg" class="sup-msg"></div>
+            </div>
+            <div id="adminTicketsList"></div>
           </div>
         </div>
       </div>
@@ -233,10 +334,12 @@
 
   <footer class="footer">
     <div class="container">
-      Plants vs Zombies Fan Project • Автор игры: <strong>TikTok — @demidius01</strong> • Версия <strong>1.0.2</strong>
+      Plants vs Zombies Fan Project • Автор игры: <strong>TikTok — @demidius01</strong> • Версия <strong>1.0.3</strong> • <a href="antivirus.html" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">О безопасности .exe</a>
     </div>
   </footer>
 
+  <script src="config.js"></script>
+  <script src="support.js"></script>
   <script>
     function showTab(tab, btn) {
       document.getElementById("tab-plants").style.display = tab === "plants" ? "grid" : "none";
@@ -247,22 +350,31 @@
 
     const VERSIONS = [
       {
-        ver: "1.0.2",
+        ver: "1.0.3",
         tag: "Новая",
         latest: true,
+        localUrl: "downloads/PvZ_Game_1.0.3.exe",
+        ghAsset: "PvZ_Game_1.0.3.exe",
+        fileLabel: "PvZ_Game 1.0.3.exe",
+        notes: "Общий облачный 24/7 сервер Cloudflare (без нагрузки на ПК), вход по юзернейму и паролю (4–8 симв.), защита от дубликатов ID/ников, поддержка и режим Гостя для старых сборок."
+      },
+      {
+        ver: "1.0.2",
+        tag: "Старая (Гость)",
+        latest: false,
         localUrl: "downloads/PvZ_Game_1.0.2.exe",
         ghAsset: "PvZ_Game_1.0.2.exe",
         fileLabel: "PvZ_Game 1.0.2.exe",
-        notes: "Наклонные кнопки прямо под могилу, загрузка ровно 5 сек с точной рамкой, исправлен баг зависания зомби при открытии Настроек в игре."
+        notes: "Обновлённый UI на могиле и исправленные Настройки. Вход в аккаунт отключён — доступна игра только за Гостя (аккаунты работают в 1.0.3)."
       },
       {
         ver: "1.0.1",
-        tag: "Релиз",
+        tag: "Старая (Гость)",
         latest: false,
         localUrl: "downloads/PvZ_Game_1.0.1.exe",
         ghAsset: "PvZ_Game_1.0.1.exe",
         fileLabel: "PvZ_Game 1.0.1.exe",
-        notes: "Крупное обновление с полным набором растений, зомби, музыкой, настройками и системой 8-значных аккаунтов."
+        notes: "Классическая сборка 1.0.1. Вход в аккаунт отключён — доступна игра только за Гостя (аккаунты работают в 1.0.3)."
       },
       {
         ver: "0.0.4",
@@ -271,7 +383,7 @@
         localUrl: "downloads/pvz_0.0.4.exe",
         ghAsset: "pvz_0.0.4.exe",
         fileLabel: "pvz (2).exe",
-        notes: "Ранняя бета-сборка 0.0.4 с базовым игровым процессом и обновлённой сеткой."
+        notes: "Ранняя бета-сборка 0.0.4 с базовым игровым процессом и обновлённой сеткой (только Гость)."
       },
       {
         ver: "0.0.3",
@@ -280,7 +392,7 @@
         localUrl: "downloads/pvz_0.0.3.exe",
         ghAsset: "pvz_0.0.3.exe",
         fileLabel: "pvz.exe",
-        notes: "Бета-сборка 0.0.3 с лопатой и новыми элементами газона."
+        notes: "Бета-сборка 0.0.3 с лопатой и новыми элементами газона (только Гость)."
       },
       {
         ver: "0.0.2",
@@ -289,7 +401,7 @@
         localUrl: "downloads/pvz_beta_0.0.2.exe",
         ghAsset: "pvz_beta_0.0.2.exe",
         fileLabel: "pvz_beta0.0.2..exe",
-        notes: "Ранний прототип 0.0.2 с дополнительными спрайтами и волнами."
+        notes: "Ранний прототип 0.0.2 с дополнительными спрайтами и волнами (только Гость)."
       },
       {
         ver: "0.0.1",
@@ -298,14 +410,14 @@
         localUrl: "downloads/pvz_beta_0.0.1.exe",
         ghAsset: "pvz_beta_0.0.1.exe",
         fileLabel: "pvz_beta_0.0.1.exe",
-        notes: "Самая первая тестовая версия игры."
+        notes: "Самая первая тестовая версия игры (только Гость)."
       }
     ];
 
     const isGithubPages = location.hostname.endsWith("github.io");
     const ghOwner = isGithubPages ? location.hostname.split(".")[0] : "demid815";
     const ghRepo = isGithubPages ? (location.pathname.split("/").filter(Boolean)[0] || "pvz-game") : "pvz-game";
-    const ghReleaseBase = `https://github.com/${ghOwner}/${ghRepo}/releases/download/v1.0.2/`;
+    const ghReleaseBase = `https://github.com/${ghOwner}/${ghRepo}/releases/download/v1.0.3/`;
 
     const grid = document.getElementById("downloads-grid");
     VERSIONS.forEach(v => {

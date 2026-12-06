@@ -314,12 +314,10 @@ class Game {
     return this.musicMenuOpen || this.settingsOpen || this.settingsConfirmExit || this.confirmResetProgress || this.howToPlayOpen;
   }
   syncBestKills() {
-    if (!currentUserId) return;
-    const data = loadProgress(currentUserId);
-    if (data && this.kills > (data.best_kills || 0)) {
-      data.best_kills = this.kills;
-      saveProgress(currentUserId, data);
-      updateBestScores();
+    if (!currentUserId || !currentToken || isOutdatedClient) return;
+    if (this.kills > bestKills) {
+      bestKills = this.kills;
+      saveCloudProgress(false, false);
     }
   }
   executeCommand(cmd) {
@@ -327,12 +325,8 @@ class Game {
     if (!parts[0]) return;
     const action = parts[0];
     if (action === "/resetall") {
-      if (currentUserId) {
-        const d = loadProgress(currentUserId) || {};
-        d.best_wave = 0; d.best_kills = 0;
-        saveProgress(currentUserId, d);
-      }
       bestWave = 0; bestKills = 0;
+      if (currentUserId && currentToken) saveCloudProgress(true, false);
       this.consoleInput = ""; return;
     }
     if (action === "/admin2775") { this.adminMode = true; this.consoleInput = ""; return; }
@@ -383,13 +377,9 @@ class Game {
     if (this.wave >= 5 && !unlockedZombies.includes("zombie_bucket")) unlockedZombies.push("zombie_bucket");
     if (this.wave >= 6 && !unlockedZombies.includes("zombie_door")) unlockedZombies.push("zombie_door");
     if (this.wave >= 7 && !unlockedZombies.includes("zombie_gargantuar")) unlockedZombies.push("zombie_gargantuar");
-    if (currentUserId) {
-      const data = loadProgress(currentUserId) || {};
-      if (this.wave > (data.best_wave || 0)) data.best_wave = this.wave;
-      data.unlocked_plants = unlockedPlants;
-      data.unlocked_zombies = unlockedZombies;
-      saveProgress(currentUserId, data);
-      updateBestScores();
+    if (currentUserId && currentToken && !isOutdatedClient) {
+      if (this.wave > bestWave) bestWave = this.wave;
+      saveCloudProgress(false, false);
     }
   }
   update(dt) {
@@ -700,6 +690,11 @@ class Game {
     const scale = Math.min(ww / SCREEN_W, wh / SCREEN_H);
     const cssW = Math.floor(SCREEN_W * scale);
     const cssH = Math.floor(SCREEN_H * scale);
+    const wrap = document.getElementById("canvasWrap");
+    if (wrap) {
+      wrap.style.width = cssW + "px";
+      wrap.style.height = cssH + "px";
+    }
     canvas.style.width = cssW + "px";
     canvas.style.height = cssH + "px";
     canvas.width = Math.floor(SCREEN_W * dpr);
@@ -714,50 +709,68 @@ class Game {
     return [((clientX - rect.left) / rect.width) * SCREEN_W, ((clientY - rect.top) / rect.height) * SCREEN_H];
   }
 
-  initAccountFromStorage();
   const game = new Game();
   let menuState = "loading";
-  let inputText = "";
+  const accForm = { username: "", password: "", id: newRandom8DigitId(), active: "username", show_pass: false };
   let errorMsg = "";
   let indexTab = "plants";
   let selectedIndexKey = "sunflower";
   let mx = -1, my = -1;
   let lastPointerType = "mouse";
 
-  function exportAccountJson() {
-    if (!currentUserId) return;
-    const data = loadProgress(currentUserId) || { best_wave: bestWave, best_kills: bestKills, unlocked_plants: unlockedPlants, unlocked_zombies: unlockedZombies };
-    const blob = new Blob([JSON.stringify(data, null, 4)], { type: "application/json" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${currentUserId}.json`;
-    a.click();
+  const authOverlay = document.getElementById("authOverlay");
+  const authUser = document.getElementById("authUser");
+  const authPass = document.getElementById("authPass");
+  const authId = document.getElementById("authId");
+
+  function syncAuthOverlay() {
+    const show = (menuState === "account_create" || menuState === "account_login") && !game.hasOpenModal();
+    authOverlay.style.display = show ? "block" : "none";
+    if (!show) return;
+    const isC = menuState === "account_create";
+    const ar = getAccountRects(isC);
+    const place = (el, r) => {
+      el.style.left = (r.x / SCREEN_W * 100) + "%";
+      el.style.top = (r.y / SCREEN_H * 100) + "%";
+      el.style.width = (r.w / SCREEN_W * 100) + "%";
+      el.style.height = (r.h / SCREEN_H * 100) + "%";
+      const cw = canvas.getBoundingClientRect().width || 1280;
+      el.style.fontSize = Math.max(12, Math.round(20 * (cw / SCREEN_W))) + "px";
+    };
+    place(authUser, ar.field_user);
+    place(authPass, ar.field_pass);
+    authPass.type = accForm.show_pass ? "text" : "password";
+    if (document.activeElement !== authUser && authUser.value !== accForm.username) authUser.value = accForm.username;
+    if (document.activeElement !== authPass && authPass.value !== accForm.password) authPass.value = accForm.password;
+    authId.style.display = isC ? "block" : "none";
+    if (isC) {
+      place(authId, ar.field_id);
+      if (document.activeElement !== authId && authId.value !== accForm.id) authId.value = accForm.id;
+    }
   }
 
-  const importInput = document.getElementById("importSaveInput");
-  importInput.addEventListener("change", async (e) => {
-    const file = e.target.files && e.target.files[0];
-    if (!file) return;
-    try {
-      const txt = await file.text();
-      const parsed = JSON.parse(txt);
-      const match = file.name.match(/^(\d{8})\.json$/);
-      const uid = match ? match[1] : (currentUserId || prompt("Введите 8-значный ID для импорта:") || "");
-      if (/^\d{8}$/.test(uid)) {
-        currentUserId = uid;
-        saveProgress(uid, parsed);
-        saveCurrentAccount(uid);
-        updateBestScores();
-        loadUserSettings(uid);
-        menuState = "main"; errorMsg = ""; inputText = "";
-      }
-    } catch (_) {}
-    importInput.value = "";
+  authUser.addEventListener("focus", () => { accForm.active = "username"; });
+  authPass.addEventListener("focus", () => { accForm.active = "password"; });
+  authId.addEventListener("focus", () => { accForm.active = "id"; });
+  authUser.addEventListener("input", () => {
+    const v = authUser.value.replace(/[^A-Za-z0-9_]/g, "").slice(0, 8);
+    if (authUser.value !== v) authUser.value = v;
+    accForm.username = v;
   });
-
-  document.getElementById("btnSyncSave").addEventListener("click", () => {
-    if (currentUserId) exportAccountJson();
-    else importInput.click();
+  authPass.addEventListener("input", () => {
+    const v = authPass.value.replace(/[^A-Za-z0-9_]/g, "").slice(0, 8);
+    if (authPass.value !== v) authPass.value = v;
+    accForm.password = v;
+  });
+  authId.addEventListener("input", () => {
+    const v = authId.value.replace(/\D/g, "").slice(0, 8);
+    if (authId.value !== v) authId.value = v;
+    accForm.id = v;
+  });
+  [authUser, authPass, authId].forEach(el => {
+    el.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") { e.preventDefault(); submitAccount(); }
+    });
   });
 
   document.getElementById("btnConsole").addEventListener("click", () => {
@@ -787,62 +800,34 @@ class Game {
   let submittingAcc = false;
   async function submitAccount() {
     if (submittingAcc) return;
-    if (inputText.length === 8 && /^\d{8}$/.test(inputText)) {
-      submittingAcc = true;
-      try {
-        await checkServerSync(true);
-        if (menuState === "account_create") {
-          const remoteFound = serverSyncAvailable ? await syncPullAccount(inputText) : false;
-          if (remoteFound || loadProgress(inputText)) { errorMsg = t("err_id_taken"); return; }
-          currentUserId = inputText;
-          saveProgress(currentUserId, { best_wave: 0, best_kills: 0, unlocked_plants: ["sunflower", "peashooter", "wallnut"], unlocked_zombies: ["zombie"] });
-          saveCurrentAccount(currentUserId); updateBestScores(); loadUserSettings(currentUserId);
+    const u = accForm.username.trim();
+    const pw = accForm.password;
+    const uid = accForm.id.trim();
+    if (!CRED_RE.test(u)) { errorMsg = t("err_user_fmt"); return; }
+    if (!CRED_RE.test(pw)) { errorMsg = t("err_pass_fmt"); return; }
+    if (menuState === "account_create" && !UID_RE.test(uid)) { errorMsg = t("err_id_len"); return; }
+
+    submittingAcc = true;
+    try {
+      if (menuState === "account_create") {
+        const { status, data } = await cloudFetch("POST", "/api/register", { version: APP_VERSION, username: u, password: pw, id: uid });
+        if (status === 426) { isOutdatedClient = true; logoutCloud(); menuState = "main"; errorMsg = t("err_old_ver"); return; }
+        if ((status === 200 || status === 201) && data && data.ok) {
+          applyCloudProfile(data, true);
           menuState = "main"; errorMsg = "";
-        } else if (menuState === "account_login") {
-          if (serverSyncAvailable) await syncPullAccount(inputText);
-          if (loadProgress(inputText)) {
-            currentUserId = inputText;
-            saveCurrentAccount(currentUserId); updateBestScores(); loadUserSettings(currentUserId);
-            menuState = "main"; errorMsg = "";
-          } else errorMsg = t("err_id_not_found");
-        }
-      } finally {
-        submittingAcc = false;
+          authUser.blur(); authPass.blur(); authId.blur();
+        } else errorMsg = (data && data.message) || t("err_id_taken");
+      } else if (menuState === "account_login") {
+        const { status, data } = await cloudFetch("POST", "/api/login", { version: APP_VERSION, username: u, password: pw });
+        if (status === 426) { isOutdatedClient = true; logoutCloud(); menuState = "main"; errorMsg = t("err_old_ver"); return; }
+        if (status === 200 && data && data.ok) {
+          applyCloudProfile(data, true);
+          menuState = "main"; errorMsg = "";
+          authUser.blur(); authPass.blur();
+        } else errorMsg = (data && data.message) || t("err_id_not_found");
       }
-    } else errorMsg = t("err_id_len");
-  }
-
-  async function copyTransferLinkUi() {
-    if (!currentUserId) { setSyncStatus(t("sync_need_acc"), true); return; }
-    const url = buildSyncUrl(currentUserId);
-    let copied = false;
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(url);
-        copied = true;
-      }
-    } catch (_) {}
-    if (!copied) prompt("Скопируйте ссылку переноса (откройте на телефоне / ПК):", url);
-    setSyncStatus(t("sync_copied"), false);
-  }
-
-  async function pasteTransferCodeUi() {
-    let raw = "";
-    try {
-      if (navigator.clipboard && navigator.clipboard.readText) {
-        raw = await navigator.clipboard.readText();
-      }
-    } catch (_) {}
-    if (!raw || (!raw.includes("sync=") && !raw.trim().startsWith("{") && !raw.trim().toUpperCase().startsWith("PVZ1-"))) {
-      raw = prompt("Вставьте ссылку (?sync=...), код переноса или .json:", raw || "") || "";
-    }
-    if (!raw) return;
-    await checkServerSync(true);
-    const res = importSyncToken(raw);
-    if (res.ok) {
-      setSyncStatus(t("sync_imported").replace("{id}", res.uid), false);
-    } else {
-      setSyncStatus(t("sync_bad"), true);
+    } finally {
+      submittingAcc = false;
     }
   }
 
@@ -901,8 +886,11 @@ class Game {
     if (game.confirmResetProgress && game._resetW) {
       const rw = game._resetW;
       if (ptInRect(lx, ly, rw.yes)) {
-        if (currentUserId) saveProgress(currentUserId, { best_wave: 0, best_kills: 0, unlocked_plants: ["sunflower", "peashooter", "wallnut"], unlocked_zombies: ["zombie"] });
-        updateBestScores(); game.confirmResetProgress = false; return true;
+        bestWave = 0; bestKills = 0;
+        unlockedPlants = ["sunflower", "peashooter", "wallnut"];
+        unlockedZombies = ["zombie"];
+        if (currentUserId && currentToken) saveCloudProgress(true, false);
+        game.confirmResetProgress = false; return true;
       }
       if (ptInRect(lx, ly, rw.no) || ptInRect(lx, ly, rw.close)) { game.confirmResetProgress = false; return true; }
       return true;
@@ -941,10 +929,12 @@ class Game {
       if (ptInRect(lx, ly, w.lang_be)) { SETTINGS.language = "be"; return true; }
       if (ptInRect(lx, ly, w.show_version)) { SETTINGS.show_version = !SETTINGS.show_version; return true; }
       if (ptInRect(lx, ly, w.show_records)) { SETTINGS.show_records = !SETTINGS.show_records; return true; }
-      if (ptInRect(lx, ly, w.export_json)) { exportAccountJson(); return true; }
-      if (ptInRect(lx, ly, w.import_json)) { importInput.click(); return true; }
-      if (w.copy_sync && ptInRect(lx, ly, w.copy_sync)) { copyTransferLinkUi(); return true; }
-      if (w.paste_sync && ptInRect(lx, ly, w.paste_sync)) { pasteTransferCodeUi(); return true; }
+      if (ptInRect(lx, ly, w.sync_now)) {
+        if (!currentUserId) setSyncStatus(t("sync_need_acc"), true);
+        else { saveCloudProgress(false, true).then(ok => setSyncStatus(ok ? t("sync_copied") : t("err_offline"), !ok)); }
+        return true;
+      }
+      if (ptInRect(lx, ly, w.open_support)) { window.open("index.html#support", "_blank", "noopener"); return true; }
       if (ptInRect(lx, ly, w.save)) {
         saveUserSettings(currentUserId); game.settingsOpen = false; game.settingsConfirmExit = false;
         game.paused = game.wasPausedBeforeSettings; return true;
@@ -969,8 +959,8 @@ class Game {
         return;
       }
       if (ptInRect(mx, my, hud.music)) { game.musicMenuOpen = true; return; }
-      if (ptInRect(mx, my, hud.settings)) { game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true; checkServerSync(true); return; }
-      if (ptInRect(mx, my, hud.menu)) { game.paused = true; menuState = "main"; updateBestScores(); return; }
+      if (ptInRect(mx, my, hud.settings)) { game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true; return; }
+      if (ptInRect(mx, my, hud.menu)) { game.paused = true; menuState = "main"; return; }
 
       const sunRadius = lastPointerType === "touch" ? 54 : 36;
       for (let i = 0; i < game.suns.length; i++) {
@@ -1012,7 +1002,7 @@ class Game {
       }
       if (cell && (game.selectedTool === "shovel" || game.selected)) game.addPlant(cell[0], cell[1]);
     } else if (menuState === "main") {
-      if (game.paused && currentUserId) {
+      if (game.paused && (currentUserId || isOutdatedClient)) {
         const pr = getPauseRects();
         if (ptInRect(mx, my, pr.cont)) { game.paused = false; menuState = "game"; return; }
         if (ptInRect(mx, my, pr.restart)) { game.paused = false; return; }
@@ -1020,40 +1010,46 @@ class Game {
       const mr = getMainMenuRects(!!currentUserId);
       const pT = mr.play_tilt, iT = mr.index_tilt;
       if (pointInTiltedRect(mx, my, pT.cx, pT.cy, pT.w, pT.h, pT.ang)) {
-        if (currentUserId) {
-          checkServerSync(true).then(ok => { if (ok && currentUserId) syncPullAccount(currentUserId); });
-          game.reset(); game.paused = false; menuState = "game";
+        if (currentUserId || isOutdatedClient) {
+          game.reset(); game.paused = false; menuState = "game"; errorMsg = "";
         }
         else errorMsg = t("err_need_acc");
       } else if (pointInTiltedRect(mx, my, iT.cx, iT.cy, iT.w, iT.h, iT.ang)) {
         menuState = "index"; indexTab = "plants"; selectedIndexKey = "sunflower"; errorMsg = "";
       } else if (!currentUserId && ptInRect(mx, my, mr.create_acc)) {
-        menuState = "account_create"; inputText = ""; errorMsg = ""; checkServerSync(true);
+        checkCloudVersion().then(ok => {
+          if (!ok) { errorMsg = t("err_old_ver"); return; }
+          accForm.username = ""; accForm.password = ""; accForm.id = newRandom8DigitId(); accForm.active = "username"; accForm.show_pass = false;
+          authUser.value = ""; authPass.value = ""; authId.value = accForm.id;
+          menuState = "account_create"; errorMsg = "";
+        });
       } else if (!currentUserId && ptInRect(mx, my, mr.login)) {
-        menuState = "account_login"; inputText = ""; errorMsg = ""; checkServerSync(true);
+        checkCloudVersion().then(ok => {
+          if (!ok) { errorMsg = t("err_old_ver"); return; }
+          accForm.username = ""; accForm.password = ""; accForm.id = ""; accForm.active = "username"; accForm.show_pass = false;
+          authUser.value = ""; authPass.value = ""; authId.value = "";
+          menuState = "account_login"; errorMsg = "";
+        });
       } else if (currentUserId && ptInRect(mx, my, mr.logout)) {
-        currentUserId = null; saveCurrentAccount(""); updateBestScores(); loadUserSettings(null); game.paused = false;
+        logoutCloud(); game.paused = false;
       } else if (ptInRect(mx, my, mr.music)) {
         game.musicMenuOpen = true;
       } else if (ptInRect(mx, my, mr.settings)) {
-        game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true; checkServerSync(true);
+        game.wasPausedBeforeSettings = game.paused; game.settingsOpen = true;
       }
     } else if (menuState === "account_create" || menuState === "account_login") {
-      const ar = getAccountRects();
-      if (ptInRect(mx, my, ar.back) || ptInRect(mx, my, ar.cancel)) { menuState = "main"; inputText = ""; errorMsg = ""; return; }
-      if (menuState === "account_login" && serverSyncAvailable && pcBridgeAccount && ptInRect(mx, my, ar.pcQuick)) {
-        inputText = pcBridgeAccount; submitAccount(); return;
+      const isC = menuState === "account_create";
+      const ar = getAccountRects(isC);
+      if (ptInRect(mx, my, ar.back) || ptInRect(mx, my, ar.cancel)) {
+        menuState = "main"; errorMsg = ""; authUser.blur(); authPass.blur(); authId.blur(); return;
       }
+      if (ptInRect(mx, my, ar.field_user)) { accForm.active = "username"; authUser.focus(); return; }
+      if (ptInRect(mx, my, ar.field_pass)) { accForm.active = "password"; authPass.focus(); return; }
+      if (ptInRect(mx, my, ar.toggle_pass)) { accForm.show_pass = !accForm.show_pass; return; }
+      if (isC && ptInRect(mx, my, ar.field_id)) { accForm.active = "id"; authId.focus(); return; }
+      if (isC && ptInRect(mx, my, ar.gen_id)) { accForm.id = newRandom8DigitId(); authId.value = accForm.id; return; }
+      if (!isC && ptInRect(mx, my, ar.forgot_btn)) { window.open("index.html#support", "_blank", "noopener"); return; }
       if (ptInRect(mx, my, ar.submit)) { submitAccount(); return; }
-      if (ptInRect(mx, my, ar.importBtn)) { importInput.click(); return; }
-      for (const pk of ar.padKeys) {
-        if (ptInRect(mx, my, pk)) {
-          if (pk.label === "C") inputText = "";
-          else if (pk.label === "⌫") inputText = inputText.slice(0, -1);
-          else if (inputText.length < 8) inputText += pk.label;
-          return;
-        }
-      }
     } else if (menuState === "index") {
       const ir = getIndexRects();
       if (ptInRect(mx, my, ir.back)) { menuState = "main"; return; }
@@ -1110,37 +1106,15 @@ class Game {
         if (game.settingsConfirmExit) { game.settingsConfirmExit = false; return; }
         if (game.settingsOpen) { game.settingsConfirmExit = true; return; }
         if (game.musicMenuOpen) { game.musicMenuOpen = false; return; }
-        if (menuState !== "main") { menuState = "main"; inputText = ""; errorMsg = ""; return; }
-      }
-      if (menuState === "account_create" || menuState === "account_login") {
-        if (e.key === "Enter") submitAccount();
-        else if (e.key === "Backspace") inputText = inputText.slice(0, -1);
-        else if (/^\d$/.test(e.key) && inputText.length < 8) inputText += e.key;
+        if (menuState !== "main") { menuState = "main"; errorMsg = ""; authUser.blur(); authPass.blur(); authId.blur(); return; }
       }
     }
   });
 
-  window.addEventListener("paste", async (e) => {
-    if (menuState !== "account_create" && menuState !== "account_login") return;
-    const clip = ((e.clipboardData && e.clipboardData.getData("text")) || "").trim();
-    if (!clip) return;
-    if (/^\d+$/.test(clip)) {
-      inputText = clip.slice(0, 8);
-      return;
-    }
-    if (menuState === "account_login") {
-      await checkServerSync(true);
-      const res = importSyncToken(clip);
-      if (res.ok) { menuState = "main"; inputText = ""; errorMsg = ""; return; }
-    }
-    const digits = clip.replace(/\D/g, "");
-    if (digits) inputText = digits.slice(0, 8);
-  });
-
-  // Start asset loading + minimum 5-second loading screen
+  // Start asset loading + minimum 5-second loading screen + cloud session restore
   let assetsReady = false;
   preloadAssets().then(() => { assetsReady = true; });
-  checkServerSync();
+  restoreCloudSession();
 
   const loadStart = performance.now();
   let lastTs = performance.now();
@@ -1156,6 +1130,7 @@ class Game {
     }
 
     if (menuState === "loading") {
+      authOverlay.style.display = "none";
       const elapsed = now - loadStart;
       const prog = Math.min(100, (elapsed / 5000) * 100);
       drawLoadingFrame(ctx, prog);
@@ -1179,9 +1154,10 @@ class Game {
     if (menuState === "game") {
       game.draw(ctx, mx, my);
     } else {
-      drawMenu(ctx, menuState, inputText, errorMsg, indexTab, selectedIndexKey, game.hasOpenModal(), mx, my);
-      if (game.paused && menuState === "main" && currentUserId) drawPauseBlock(ctx, game, mx, my);
+      drawMenu(ctx, menuState, accForm, errorMsg, indexTab, selectedIndexKey, game.hasOpenModal(), mx, my);
+      if (game.paused && menuState === "main" && (currentUserId || isOutdatedClient)) drawPauseBlock(ctx, game, mx, my);
     }
+    syncAuthOverlay();
 
     if (game.musicMenuOpen) drawMusicWindow(ctx, game, mx, my);
     if (game.settingsOpen) drawSettingsWindow(ctx, game, mx, my);
