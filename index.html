@@ -35,14 +35,20 @@
           </p>
           <div class="hero-actions">
             <a href="play.html" class="btn btn-primary">▶ Играть прямо в браузере</a>
-            <a href="#downloads" class="btn btn-amber">⬇ Скачать 1.0.4 для ПК</a>
+            <a href="#downloads" class="btn btn-amber">⬇ Скачать 1.0.4 для ПК (36.2 МБ)</a>
             <a href="#support" class="btn btn-outline">💬 Поддержка</a>
             <a href="antivirus.html" target="_blank" rel="noopener noreferrer" class="btn btn-outline">🛡 Почему ругается антивирус?</a>
           </div>
           <div class="hero-meta">
             <span>❄️ Снегопад и гирлянды на газоне</span>
             <span>🎵 Новогодняя музыка в меню</span>
-            <span>🛡 Чит-консоль только для автора</span>
+            <span>🛡 Код и админ-команды защищены</span>
+          </div>
+          <div class="dl-meta" style="margin-top:12px;">
+            <strong>Зеркала сайта (от блокировок и атак):</strong>
+            <a href="https://demid815.github.io/pvz-game/" style="color:var(--gold); text-decoration:underline;">Основной (GitHub)</a> •
+            <a href="https://pvz-game-mirror.pvz-cloud-worker.workers.dev/" style="color:var(--gold); text-decoration:underline;">Зеркало 1 (Cloudflare)</a> •
+            <a href="https://pvz-game-reserve.pvz-cloud-worker.workers.dev/" style="color:var(--gold); text-decoration:underline;">Зеркало 2 (Резерв)</a>
           </div>
         </div>
         <div class="hero-preview">
@@ -96,10 +102,10 @@
       </div>
     </section>
 
-    <section id="almanac" class="section section-alt">
+    <section id="index" class="section section-alt">
       <div class="container">
         <div class="section-head">
-          <h2>Альманах: Растения и Зомби</h2>
+          <h2>Индекс: Растения и Зомби</h2>
           <p>Открывайте новых защитников и встречайте более опасных противников с каждой волной.</p>
         </div>
         <div class="tabs">
@@ -344,11 +350,13 @@
 
   <footer class="footer">
     <div class="container">
-      Plants vs Zombies Fan Project • Автор игры: <strong>TikTok — @demidius01</strong> • Версия <strong>1.0.4 «Новогодний ремейк»</strong> • Музыка: <a href="https://incompetech.com" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">Kevin MacLeod</a> — «Jingle Bells» (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">CC BY 4.0</a>) • <a href="antivirus.html" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">О безопасности .exe</a>
+      Plants vs Zombies Fan Project • Автор игры: <strong>TikTok — @demidius01</strong> • Версия <strong>1.0.4 «Новогодний ремейк»</strong> • Музыка: <a href="https://incompetech.com" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">Kevin MacLeod</a> — «Jingle Bells» (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">CC BY 4.0</a>) • <a href="antivirus.html" target="_blank" rel="noopener noreferrer" style="color:var(--gold);">О безопасности .exe</a><br>
+      <span style="display:inline-block; margin-top:6px;">Резервные зеркала: <a href="https://demid815.github.io/pvz-game/" style="color:var(--gold);">GitHub</a> • <a href="https://pvz-game-mirror.pvz-cloud-worker.workers.dev/" style="color:var(--gold);">Cloudflare Зеркало 1</a> • <a href="https://pvz-game-reserve.pvz-cloud-worker.workers.dev/" style="color:var(--gold);">Cloudflare Зеркало 2</a></span>
     </div>
   </footer>
 
   <script src="config.js"></script>
+  <script src="protect.js"></script>
   <script src="support.js"></script>
   <script>
     function showTab(tab, btn) {
@@ -367,7 +375,8 @@
         localUrl: "downloads/PvZ_Game_1.0.4.exe",
         ghAsset: "PvZ_Game_1.0.4.exe",
         fileLabel: "PvZ_Game 1.0.4.exe",
-        notes: "«Новогодний ремейк»: снегопад на газоне, мерцающие гирлянды в игре и меню, Jingle Bells в меню, исправленная перемотка музыки в ПК-версии, защищённая чит-консоль автора и облачные рекорды без читов."
+        sizeLabel: "36.2 МБ",
+        notes: "«Новогодний ремейк»: зимний HD-газон и снегопад, гирлянды в загрузке и меню, Jingle Bells в меню, высокий FPS в полном экране, нативная защита кода и исправленное сохранение аккаунта."
       },
       {
         ver: "1.0.3",
@@ -377,6 +386,7 @@
         localUrl: "downloads/PvZ_Game_1.0.3.exe",
         ghAsset: "PvZ_Game_1.0.3.exe",
         fileLabel: "PvZ_Game 1.0.3.exe",
+        sizeLabel: "38.9 МБ",
         notes: "Общий облачный 24/7 сервер Cloudflare, вход по юзернейму и паролю, поддержка и режим Гостя для старых сборок. Аккаунты работают только в 1.0.4."
       },
       {
@@ -387,6 +397,7 @@
         localUrl: "downloads/PvZ_Game_1.0.2.exe",
         ghAsset: "PvZ_Game_1.0.2.exe",
         fileLabel: "PvZ_Game 1.0.2.exe",
+        sizeLabel: "38.9 МБ",
         notes: "Обновлённый UI на могиле и исправленные Настройки. Вход в аккаунт отключён — доступна игра только за Гостя (аккаунты работают в 1.0.4)."
       },
       {
@@ -397,6 +408,7 @@
         localUrl: "downloads/PvZ_Game_1.0.1.exe",
         ghAsset: "PvZ_Game_1.0.1.exe",
         fileLabel: "PvZ_Game 1.0.1.exe",
+        sizeLabel: "38.4 МБ",
         notes: "Классическая сборка 1.0.1. Вход в аккаунт отключён — доступна игра только за Гостя (аккаунты работают в 1.0.4)."
       },
       {
@@ -407,6 +419,7 @@
         localUrl: "downloads/pvz_0.0.4.exe",
         ghAsset: "pvz_0.0.4.exe",
         fileLabel: "pvz (2).exe",
+        sizeLabel: "24.5 МБ",
         notes: "Ранняя бета-сборка 0.0.4 с базовым игровым процессом и обновлённой сеткой (только Гость)."
       },
       {
@@ -417,6 +430,7 @@
         localUrl: "downloads/pvz_0.0.3.exe",
         ghAsset: "pvz_0.0.3.exe",
         fileLabel: "pvz.exe",
+        sizeLabel: "24.4 МБ",
         notes: "Бета-сборка 0.0.3 с лопатой и новыми элементами газона (только Гость)."
       },
       {
@@ -427,6 +441,7 @@
         localUrl: "downloads/pvz_beta_0.0.2.exe",
         ghAsset: "pvz_beta_0.0.2.exe",
         fileLabel: "pvz_beta0.0.2..exe",
+        sizeLabel: "24.5 МБ",
         notes: "Ранний прототип 0.0.2 с дополнительными спрайтами и волнами (только Гость)."
       },
       {
@@ -437,18 +452,21 @@
         localUrl: "downloads/pvz_beta_0.0.1.exe",
         ghAsset: "pvz_beta_0.0.1.exe",
         fileLabel: "pvz_beta_0.0.1.exe",
+        sizeLabel: "16.0 МБ",
         notes: "Самая первая тестовая версия игры (только Гость)."
       }
     ];
 
     const isGithubPages = location.hostname.endsWith("github.io");
+    const isLocalHost = ["localhost", "127.0.0.1", ""].includes(location.hostname) || location.hostname.startsWith("192.168.") || location.hostname.startsWith("10.");
+    const isHosted = location.protocol.startsWith("http") && !isLocalHost;
     const ghOwner = isGithubPages ? location.hostname.split(".")[0] : "demid815";
     const ghRepo = isGithubPages ? (location.pathname.split("/").filter(Boolean)[0] || "pvz-game") : "pvz-game";
     const ghReleaseUrl = tag => `https://github.com/${ghOwner}/${ghRepo}/releases/download/${tag}/`;
 
     const grid = document.getElementById("downloads-grid");
     VERSIONS.forEach(v => {
-      const href = isGithubPages ? (ghReleaseUrl(v.ghTag) + v.ghAsset) : v.localUrl;
+      const href = isHosted ? (ghReleaseUrl(v.ghTag) + v.ghAsset) : v.localUrl;
       const card = document.createElement("div");
       card.className = "dl-card" + (v.latest ? " latest" : "");
       card.innerHTML = `
@@ -460,8 +478,8 @@
           <p class="dl-notes" style="margin-top:10px;">${v.notes}</p>
         </div>
         <div>
-          <div class="dl-meta" style="margin-bottom:10px;">Файл: ${v.fileLabel} • Windows x64</div>
-          <a class="dl-btn" href="${href}" download="${v.ghAsset}">⬇ Скачать v${v.ver}</a>
+          <div class="dl-meta" style="margin-bottom:10px;">Файл: ${v.fileLabel} • <strong>${v.sizeLabel}</strong> • Windows x64</div>
+          <a class="dl-btn" href="${href}" download="${v.ghAsset}">⬇ Скачать v${v.ver} (${v.sizeLabel})</a>
         </div>
       `;
       grid.appendChild(card);
