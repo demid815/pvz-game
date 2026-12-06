@@ -232,7 +232,7 @@ class Zombie {
     this.x -= spd;
   }
   draw(ctx) {
-    const dw = this.zt === "gargantuar" ? 160 : (this.spriteKey === "zombie_door" ? 110 : 60);
+    const dw = this.zt === "gargantuar" ? 160 : (this.spriteKey === "zombie_door" ? 110 : (this.spriteKey === "zombie_newspaper_angry" ? 76 : 60));
     const dh = this.zt === "gargantuar" ? 240 : 100;
     if (this.dying) {
       const alpha = Math.max(0, 1 - (this.deathTimer * 0.425) / 255);
@@ -685,11 +685,12 @@ class Game {
   const ctx = canvas.getContext("2d");
 
   function fitCanvas() {
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
     const ww = window.innerWidth, wh = window.innerHeight;
     const scale = Math.min(ww / SCREEN_W, wh / SCREEN_H);
     const cssW = Math.floor(SCREEN_W * scale);
     const cssH = Math.floor(SCREEN_H * scale);
+    const dpr = window.devicePixelRatio || 1;
+    const pixelRatio = Math.min(2.5, Math.max(dpr, (cssW * dpr) / SCREEN_W));
     const wrap = document.getElementById("canvasWrap");
     if (wrap) {
       wrap.style.width = cssW + "px";
@@ -697,9 +698,9 @@ class Game {
     }
     canvas.style.width = cssW + "px";
     canvas.style.height = cssH + "px";
-    canvas.width = Math.floor(SCREEN_W * dpr);
-    canvas.height = Math.floor(SCREEN_H * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    canvas.width = Math.floor(SCREEN_W * pixelRatio);
+    canvas.height = Math.floor(SCREEN_H * pixelRatio);
+    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
   }
   window.addEventListener("resize", fitCanvas);
   fitCanvas();
@@ -771,17 +772,6 @@ class Game {
     el.addEventListener("keydown", (e) => {
       if (e.key === "Enter") { e.preventDefault(); submitAccount(); }
     });
-  });
-
-  document.getElementById("btnConsole").addEventListener("click", () => {
-    if (menuState === "game") {
-      if (!game.consoleActive) {
-        const cmd = prompt("Консоль (например /admin2775, /sun 9999, /skip):");
-        if (cmd) game.executeCommand(cmd);
-      } else {
-        game.consoleActive = false;
-      }
-    }
   });
 
   document.getElementById("btnFullscreen").addEventListener("click", async () => {
