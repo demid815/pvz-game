@@ -47,7 +47,7 @@
         <article class="feature-card">
           <div class="feature-icon">🌐</div>
           <h3>3. Сетевые запросы к серверу аккаунтов</h3>
-          <p>В версии <strong>1.0.3</strong> игра обращается по HTTPS к общему серверу Cloudflare для входа по юзернейму/паролю, проверки актуальной версии и облачного сохранения рекордов. Сочетание «без подписи + самораспаковка + выход в интернет» почти всегда повышает уровень подозрения у автоматических сканеров.</p>
+          <p>В версии <strong>1.0.4</strong> игра обращается по HTTPS к общему серверу Cloudflare для входа по юзернейму/паролю, проверки актуальной версии и облачного сохранения рекордов. Сочетание «без подписи + самораспаковка + выход в интернет» почти всегда повышает уровень подозрения у автоматических сканеров.</p>
         </article>
 
         <article class="feature-card">
@@ -61,8 +61,7 @@
         <div>
           <h3>Как убедиться в безопасности на 100%?</h3>
           <p>• <strong>Играйте вообще ничего не скачивая:</strong> веб-версия на странице <a href="play.html" style="color:var(--gold); text-decoration:underline;">play.html</a> работает прямо в браузере (ПК и телефон) и использует тот же самый облачный аккаунт!</p>
-          <p>• <strong>Запускайте через исходник <code>pvz.py</code>:</strong> открытый Python-код можно прочитать глазами или запустить напрямую через официальный Python + Pygame без упаковки в <code>.exe</code>.</p>
-          <p>• <strong>Проверяйте через VirusTotal:</strong> вы всегда можете загрузить скачанный <code>PvZ_Game_1.0.3.exe</code> на <code>virustotal.com</code> и сверить его контрольную сумму <strong>SHA-256</strong> с указанной ниже.</p>
+          <p>• <strong>Проверяйте через VirusTotal:</strong> вы всегда можете загрузить скачанный <code>PvZ_Game_1.0.4.exe</code> на <code>virustotal.com</code> и сверить его контрольную сумму <strong>SHA-256</strong> с указанной ниже.</p>
         </div>
         <div class="card-dark">
           <h4 style="margin:0 0 10px; color:var(--gold);">Контрольные суммы (SHA-256)</h4>
@@ -74,7 +73,7 @@
       </div>
 
       <div class="feature-card">
-        <h3>Как разрешить запуск <code>PvZ_Game 1.0.3.exe</code> в Windows, если вылез SmartScreen</h3>
+        <h3>Как разрешить запуск <code>PvZ_Game 1.0.4.exe</code> в Windows, если вылез SmartScreen</h3>
         <p style="margin-top:8px;">
           1. Скачивайте файл только с этого официального сайта или с GitHub Releases <span class="code-pill">demid815/pvz-game</span>.<br>
           2. Если появится синее окно <em>«Система Windows защитила ваш компьютер»</em> — нажмите ссылку <strong>«Подробнее»</strong> под текстом, а затем кнопку <strong>«Выполнить в любом случае»</strong>.<br>
@@ -96,7 +95,7 @@
     const hashes = (window.PVZ_CLOUD_CONFIG && window.PVZ_CLOUD_CONFIG.exeSha256) || {};
     const keys = Object.keys(hashes);
     if (!keys.length) {
-      shaBox.textContent = "Хеши будут показаны сразу после публикации финального релиза 1.0.3.";
+      shaBox.textContent = "Хеши будут показаны сразу после публикации финального релиза 1.0.4.";
     } else {
       shaBox.innerHTML = keys.map(k => `<div><strong style="color:var(--gold);">${k}:</strong><br>${hashes[k]}</div>`).join("<hr style='border-color:rgba(255,255,255,0.1); margin:8px 0;'>");
     }
