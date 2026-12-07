@@ -4,6 +4,22 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Plants vs Zombies — Официальный сайт и веб-версия 1.0.4 «Новогодний ремейк»</title>
+  <meta name="description" content="Играйте в Plants vs Zombies 1.0.4 «Новогодний ремейк» бесплатно в браузере или скачайте для Windows. Снег, гирлянды, Jingle Bells, облачный прогресс и аккаунты.">
+  <link rel="canonical" href="https://demid815.github.io/pvz-game/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Plants vs Zombies — Новогодний ремейк">
+  <meta property="og:title" content="Plants vs Zombies 1.0.4 «Новогодний ремейк» — играть онлайн">
+  <meta property="og:description" content="Снег, гирлянды и Jingle Bells. Играйте бесплатно в браузере или скачайте для Windows. Общий облачный прогресс и аккаунты.">
+  <meta property="og:url" content="https://demid815.github.io/pvz-game/">
+  <meta property="og:image" content="https://demid815.github.io/pvz-game/images/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Заснеженный газон Plants vs Zombies с новогодними гирляндами">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Plants vs Zombies 1.0.4 «Новогодний ремейк»">
+  <meta name="twitter:description" content="Играйте бесплатно в браузере или скачайте для Windows. Снег, гирлянды, Jingle Bells и облачный прогресс.">
+  <meta name="twitter:image" content="https://demid815.github.io/pvz-game/images/og-cover.jpg">
   <link rel="icon" type="image/png" href="images/sun.png">
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -43,6 +59,13 @@
             <span>❄️ Снегопад и гирлянды на газоне</span>
             <span>🎵 Новогодняя музыка в меню</span>
             <span>🛡 Код и админ-команды защищены</span>
+          </div>
+          <div class="share-row">
+            <span class="share-label">Поделиться игрой:</span>
+            <a class="share-btn" href="https://t.me/share/url?url=https%3A%2F%2Fdemid815.github.io%2Fpvz-game%2F&amp;text=Plants%20vs%20Zombies%201.0.4%20%C2%AB%D0%9D%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D0%B8%D0%B9%20%D1%80%D0%B5%D0%BC%D0%B5%D0%B9%D0%BA%C2%BB%20%E2%80%94%20%D0%B8%D0%B3%D1%80%D0%B0%D1%82%D1%8C%20%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D0%BE%3A" target="_blank" rel="noopener noreferrer">✈ Telegram</a>
+            <a class="share-btn" href="https://vk.com/share.php?url=https%3A%2F%2Fdemid815.github.io%2Fpvz-game%2F&amp;title=Plants%20vs%20Zombies%201.0.4%20%C2%AB%D0%9D%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D0%B8%D0%B9%20%D1%80%D0%B5%D0%BC%D0%B5%D0%B9%D0%BA%C2%BB" target="_blank" rel="noopener noreferrer">VK</a>
+            <a class="share-btn" href="https://wa.me/?text=Plants%20vs%20Zombies%201.0.4%20%C2%AB%D0%9D%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%D0%B4%D0%BD%D0%B8%D0%B9%20%D1%80%D0%B5%D0%BC%D0%B5%D0%B9%D0%BA%C2%BB%20%E2%80%94%20%D0%B8%D0%B3%D1%80%D0%B0%D1%82%D1%8C%20%D0%B1%D0%B5%D1%81%D0%BF%D0%BB%D0%B0%D1%82%D0%BD%D0%BE%3A%20https%3A%2F%2Fdemid815.github.io%2Fpvz-game%2F" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+            <button class="share-btn" type="button" onclick="copyGameLink(this)">🔗 Скопировать ссылку</button>
           </div>
           <div class="dl-meta" style="margin-top:12px;">
             <strong>Зеркала сайта (от блокировок и атак):</strong>
@@ -341,6 +364,13 @@
               </div>
               <div id="recMsg" class="sup-msg"></div>
             </div>
+            <div class="card-dark" style="margin-bottom:18px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;">
+              <div>
+                <strong style="color:var(--gold);">Менеджер аккаунтов</strong>
+                <div class="dl-meta" style="margin-top:4px;">Живой список всех аккаунтов: онлайн-статус, поиск по ID и юзернейму, смена пароля, ID, юзернейма, рекордов, разблокировок и настроек.</div>
+              </div>
+              <a href="admin.html" class="btn btn-primary" style="padding:9px 18px;">👥 Открыть менеджер аккаунтов</a>
+            </div>
             <div id="adminTicketsList"></div>
           </div>
         </div>
@@ -359,6 +389,25 @@
   <script src="protect.js?v=104g"></script>
   <script src="support.js?v=104g"></script>
   <script>
+    function copyGameLink(btn) {
+      const url = "https://demid815.github.io/pvz-game/";
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "✅ Ссылка скопирована";
+        setTimeout(() => { btn.textContent = old; }, 1800);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(url).then(done).catch(() => prompt("Скопируйте ссылку:", url));
+        return;
+      }
+      const ta = document.createElement("textarea");
+      ta.value = url;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); done(); } catch (_) { prompt("Скопируйте ссылку:", url); }
+      document.body.removeChild(ta);
+    }
+
     function showTab(tab, btn) {
       document.getElementById("tab-plants").style.display = tab === "plants" ? "grid" : "none";
       document.getElementById("tab-zombies").style.display = tab === "zombies" ? "grid" : "none";
