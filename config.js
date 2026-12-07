@@ -3,7 +3,7 @@ window.PVZ_CLOUD_CONFIG = {
   apiUrl: "https://pvz-cloud-server.pvz-cloud-worker.workers.dev",
   latestVersion: "1.0.4",
   exeSha256: {
-    "PvZ_Game_1.0.4.exe": "6f225e5d5e2fa5ab488fc9e9c2c49bb9acb57f1d056204f0ec817bf828080aa2",
+    "PvZ_Game_1.0.4.exe": "5a2ea4af2f6cf6d29b83db7d814ba8bb11e5a637cb1b344f25fa183bb1811ca1",
     "PvZ_Game_1.0.3.exe": "7f758d9867b5bd745b6c6228d1a0ae7e868794e09276b2c782d382bc1aded47c",
     "PvZ_Game_1.0.2.exe": "7a543bdfb644e54e75f8c27e4c683d6af7d73bd0d5c5be239a252a191e4fc7d4",
     "PvZ_Game_1.0.1.exe": "bf8bba1cf7b5a30d3c9256e375692105ce0c039a05dbb1af1cb7c31debb67241",
