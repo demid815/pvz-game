@@ -391,3 +391,25 @@ textarea.sup-input { min-height: 92px; resize: vertical; }
 .sup-badge.answered { background: rgba(70, 170, 64, 0.28); color: #9cf594; }
 .sup-badge.closed { background: rgba(160, 170, 180, 0.2); color: #cbd2d9; }
 
+
+/* RF server notice */
+.rf-banner {
+  display: block;
+  background: linear-gradient(90deg, #1b3a8a 0%, #244fb3 45%, #c0392b 100%);
+  color: #fff;
+  border-bottom: 2px solid rgba(255, 214, 64, 0.7);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+  transition: filter 0.15s;
+}
+.rf-banner .container {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px 16px; flex-wrap: wrap;
+  padding-top: 10px; padding-bottom: 10px;
+  text-align: center; font-weight: 700; font-size: 0.98rem;
+}
+.rf-banner a { color: #fff; text-decoration: underline; text-underline-offset: 3px; }
+.rf-banner .rf-flag { font-size: 1.2rem; line-height: 1; }
+.rf-banner strong { color: #ffe066; }
+.rf-banner .rf-hint { color: rgba(255, 255, 255, 0.85); font-weight: 600; font-size: 0.86rem; }
+a.rf-banner:hover { filter: brightness(1.08); }
+.rf-banner-local { background: linear-gradient(90deg, #14361b 0%, #1f5c2a 55%, #2f7d3a 100%); }
